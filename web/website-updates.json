@@ -1,6 +1,19 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.70",
+      "title": "修复英文首页描边标题内部重影线条",
+      "publishedAt": "2026-11-29T07:05:00Z",
+      "summary": "修复英文版首页主视觉描边标题（COVER FIRE ZONE）在 Bahnschrift 字体下出现内部笔画重叠线的问题。",
+      "changes": [
+        "web/public/styles.css 改用背景色填充配合 paint-order: stroke fill 遮盖可变字体内部重叠轮廓。"
+      ],
+      "bugFixes": [
+        "英文首页主标题描边文字内部不再出现多余交叉线条。"
+      ],
+      "releaseUrl": null
+    },
+    {
       "id": "website-v1.0.69",
       "title": "更新夸克网盘分流链接",
       "publishedAt": "2026-11-29T06:48:49Z",
