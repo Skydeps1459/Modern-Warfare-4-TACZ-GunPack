@@ -12,7 +12,6 @@ import {
   accelerateDownloadUrl,
   loadAcceleratorSwitch,
   loadDownloadConfig,
-  loadMobileMirror,
   loadQuarkMirror
 } from "./download-config.js?v=20261125-1";
 import { bindDomesticMirrorCopy } from "./domestic-mirror.js?v=20261101-2";
@@ -37,7 +36,6 @@ const elements = {
   assetSize: document.querySelector("#asset-size"),
   downloadAccelerated: document.querySelector("#download-accelerated"),
   downloadDirect: document.querySelector("#download-direct"),
-  downloadMobile: document.querySelector("#download-mobile"),
   downloadQuark: document.querySelector("#download-quark"),
   recentReleases: document.querySelector("#recent-releases"),
   homepageWebsiteUpdates: document.querySelector("#homepage-website-updates"),
@@ -128,43 +126,6 @@ async function loadAcceleratorSwitchState({ preferLive = false } = {}) {
 }
 
 const MIRROR_REFRESH_MS = 30 * 1000;
-
-let mobileMirrorInFlight = false;
-let lastMobileMirrorKey = null;
-let lastLiveMobileAt = 0;
-
-async function loadMobileMirrorLink({ preferLive = false } = {}) {
-  if (mobileMirrorInFlight || !elements.downloadMobile) return;
-  // 连续切窗口时别把 GitHub API 的 60 次/小时额度打光
-  if (preferLive) {
-    if (Date.now() - lastLiveMobileAt < 10_000) preferLive = false;
-    else lastLiveMobileAt = Date.now();
-  }
-  mobileMirrorInFlight = true;
-  try {
-    const mirror = await loadMobileMirror(siteBaseUrl(), { preferLive });
-    if (!mirror) {
-      elements.downloadMobile.hidden = true;
-      lastMobileMirrorKey = "";
-      return;
-    }
-    // 内容没变就不动 DOM，避免每 30 秒重建按钮、重复绑定复制事件
-    const mirrorLabel = isEnglish() ? "China Mobile Cloud mirror" : mirror.label;
-    const key = [mirror.url, mirror.password, mirrorLabel].join("|");
-    if (key === lastMobileMirrorKey) return;
-    lastMobileMirrorKey = key;
-    elements.downloadMobile.href = mirror.url;
-    elements.downloadMobile.textContent = mirror.password
-      ? (isEnglish()
-          ? `${mirrorLabel} · Password ${mirror.password}`
-          : `${mirrorLabel} · 密码 ${mirror.password}`)
-      : mirrorLabel;
-    elements.downloadMobile.hidden = false;
-    bindDomesticMirrorCopy(elements.downloadMobile, mirror);
-  } finally {
-    mobileMirrorInFlight = false;
-  }
-}
 
 let quarkMirrorInFlight = false;
 let lastQuarkMirrorKey = null;
@@ -450,7 +411,6 @@ async function refreshPublicData() {
       loadHomepageWebsiteUpdates(),
       refreshDownloadAccelerator(),
       loadAcceleratorSwitchState(),
-      loadMobileMirrorLink(),
       loadQuarkMirrorLink()
     ]);
     lastRefreshAt = Date.now();
@@ -466,26 +426,22 @@ setInterval(refreshPublicData, AUTO_REFRESH_MS);
 setInterval(() => {
   if (document.visibilityState === "visible") {
     loadAcceleratorSwitchState();
-    loadMobileMirrorLink();
     loadQuarkMirrorLink();
   }
 }, MIRROR_REFRESH_MS);
 window.addEventListener("online", () => {
   loadAcceleratorSwitchState({ preferLive: true });
-  loadMobileMirrorLink({ preferLive: true });
   loadQuarkMirrorLink({ preferLive: true });
 });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   // 回到页面时直接问 GitHub API，拿到的是刚提交的最新值
   loadAcceleratorSwitchState({ preferLive: true });
-  loadMobileMirrorLink({ preferLive: true });
   loadQuarkMirrorLink({ preferLive: true });
   if (Date.now() - lastRefreshAt >= AUTO_REFRESH_MS) refreshPublicData();
 });
 window.addEventListener("focus", () => {
   loadAcceleratorSwitchState({ preferLive: true });
-  loadMobileMirrorLink({ preferLive: true });
   loadQuarkMirrorLink({ preferLive: true });
 });
 
