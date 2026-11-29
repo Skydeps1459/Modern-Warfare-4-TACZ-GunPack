@@ -4,6 +4,18 @@ import {
   siteBaseUrl,
   uiText
 } from "./i18n.js?v=20261101-1";
+import { RELEASE_TRANSLATIONS_EN } from "./release-translations-en.js?v=20261129-1";
+
+export function localizeRelease(release) {
+  if (!release || !isEnglish()) return release;
+  const translation = RELEASE_TRANSLATIONS_EN[release.tag];
+  if (!translation && !release.nameEn && !release.bodyEn) return release;
+  return {
+    ...release,
+    name: release.nameEn || translation?.name || release.name,
+    body: release.bodyEn || translation?.body || release.body
+  };
+}
 
 const repositoryConfig = {
   owner: "Skydeps1459",
@@ -287,6 +299,7 @@ export function extractReleaseSummary(markdown) {
 }
 
 export function createHomeReleaseCard(release) {
+  const localized = localizeRelease(release);
   const article = document.createElement("article");
   article.className = "update-card";
 
@@ -294,19 +307,19 @@ export function createHomeReleaseCard(release) {
   meta.className = "update-meta";
   const version = document.createElement("span");
   version.className = "update-version";
-  version.textContent = release.tag;
+  version.textContent = localized.tag;
   const time = document.createElement("time");
-  time.dateTime = release.publishedAt || "";
-  time.textContent = formatReleaseDate(release.publishedAt);
+  time.dateTime = localized.publishedAt || "";
+  time.textContent = formatReleaseDate(localized.publishedAt);
   meta.append(version, time);
 
   const heading = document.createElement("h3");
-  heading.textContent = release.name;
+  heading.textContent = localized.name;
   const summary = document.createElement("p");
-  summary.textContent = extractReleaseSummary(release.body);
+  summary.textContent = extractReleaseSummary(localized.body);
   const link = document.createElement("a");
   link.className = "update-link";
-  link.href = `./changelog.html#${releaseAnchor(release.tag)}`;
+  link.href = `./changelog.html#${releaseAnchor(localized.tag)}`;
   link.textContent = uiText("查看完整更新", "View full update");
 
   article.append(meta, heading, summary, link);

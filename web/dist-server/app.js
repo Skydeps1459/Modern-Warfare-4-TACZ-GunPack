@@ -3,7 +3,7 @@ import {
   loadPackReleases,
   loadReleases,
   pickPackRelease
-} from "./release-data.js?v=20261101-3";
+} from "./release-data.js?v=20261129-1";
 import {
   createHomepageWebsiteUpdate,
   loadWebsiteUpdates

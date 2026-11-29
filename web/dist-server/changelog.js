@@ -3,9 +3,10 @@ import {
   formatReleaseBytes,
   formatReleaseDate,
   loadPackReleases,
+  localizeRelease,
   releaseAnchor,
   renderReleaseNotes
-} from "./release-data.js?v=20261101-3";
+} from "./release-data.js?v=20261129-1";
 import {
   loadAcceleratorSwitch,
   loadDownloadConfig,
@@ -32,21 +33,22 @@ function isCompactViewport() {
 }
 
 function createReleaseEntry(release, acceleratorPrefix, quarkMirror, isLatestPack, acceleratorEnabled) {
+  const localized = localizeRelease(release);
   const article = document.createElement("article");
   article.className = "release-entry";
-  article.id = releaseAnchor(release.tag);
+  article.id = releaseAnchor(localized.tag);
 
   const header = document.createElement("header");
   header.className = "release-entry-header";
   const copy = document.createElement("div");
   const tag = document.createElement("span");
   tag.className = "update-version";
-  tag.textContent = release.tag;
+  tag.textContent = localized.tag;
   const heading = document.createElement("h2");
-  heading.textContent = release.name;
+  heading.textContent = localized.name;
   const time = document.createElement("time");
-  time.dateTime = release.publishedAt || "";
-  time.textContent = formatReleaseDate(release.publishedAt);
+  time.dateTime = localized.publishedAt || "";
+  time.textContent = formatReleaseDate(localized.publishedAt);
   copy.append(tag, heading, time);
 
   const actions = document.createElement("div");
@@ -107,7 +109,7 @@ function createReleaseEntry(release, acceleratorPrefix, quarkMirror, isLatestPac
 
   const notes = document.createElement("div");
   notes.className = "release-notes";
-  renderReleaseNotes(release.body, notes);
+  renderReleaseNotes(localized.body, notes);
 
   article.append(header, facts, notes);
   return article;
