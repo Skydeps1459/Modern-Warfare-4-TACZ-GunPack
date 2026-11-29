@@ -3,12 +3,12 @@
   "nameEn": "Modern Warfare 4",
   "description": "Modern Warfare 4 枪包。【开发预览版】正式版以加密发布包为准。",
   "descriptionEn": "Modern Warfare 4 gun pack. [Dev Preview] The official release is the encrypted pack.",
-  "version": "1.14.0-Release",
+  "version": "1.14.1-Hofix",
   "license": "GPL-3.0",
   "authors": [
     "MoreFun"
   ],
-  "packDate": "2026-11-29",
+  "packDate": "2026-11-30",
   "namespace": "mw4",
   "guns": [
     {

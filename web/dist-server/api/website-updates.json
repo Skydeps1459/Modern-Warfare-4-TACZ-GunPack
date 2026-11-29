@@ -1,6 +1,22 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.71",
+      "title": "枪包下载同步至 1.14.1-Hofix",
+      "publishedAt": "2026-11-29T18:58:00Z",
+      "summary": "官网同步 1.14.1-Hofix：修复 M15 MOD 0 侧面镭射挂点朝向、各档换弹冷却节奏与近战期间空仓挂机保持问题，全站下载与更新日志同步切换。",
+      "changes": [
+        "中英文 README 当前版本更新为 1.14.1-Hofix。",
+        "全站主下载地址与更新日志页同步收录 v1.14.1-Hofix 发布说明与附件。"
+      ],
+      "bugFixes": [
+        "M15 MOD 0 侧面导轨安装镭射瞄准器时方向与贴合位置恢复正常。",
+        "M15 MOD 0 各档战术与空仓换弹冷却时间与动作收尾同步。",
+        "M15 MOD 0 空仓状态下近战与切枪期间保持空仓挂机姿态。"
+      ],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.14.1-Hofix"
+    },
+    {
       "id": "website-v1.0.70",
       "title": "修复英文首页描边标题内部重影线条",
       "publishedAt": "2026-11-29T07:05:00Z",

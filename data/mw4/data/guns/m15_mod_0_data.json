@@ -41,8 +41,8 @@
 			"tactical": 1.85
 		},
 		"cooldown": {
-			"empty": 1.85,
-			"tactical": 1.9
+			"empty": 2.85,
+			"tactical": 2.45
 		}
 	},
 	"draw_time": 0.8,
@@ -149,21 +149,21 @@
 	"script": "mw4:xmag_reload_logic",
 	"script_param": {
 		"reload_feed": 1.85,
-		"reload_cooldown": 1.9,
+		"reload_cooldown": 2.45,
 		"empty_feed": 1.8,
-		"empty_cooldown": 1.85,
+		"empty_cooldown": 2.85,
 		"reload_xmag_1_feed": 1.88,
-		"reload_xmag_1_cooldown": 1.93,
+		"reload_xmag_1_cooldown": 3.1,
 		"empty_xmag_1_feed": 1.78,
-		"empty_xmag_1_cooldown": 1.83,
+		"empty_xmag_1_cooldown": 2.95,
 		"reload_xmag_2_feed": 1.88,
-		"reload_xmag_2_cooldown": 1.93,
+		"reload_xmag_2_cooldown": 3.1,
 		"empty_xmag_2_feed": 1.78,
-		"empty_xmag_2_cooldown": 1.83,
+		"empty_xmag_2_cooldown": 2.95,
 		"reload_xmag_3_feed": 2.11,
-		"reload_xmag_3_cooldown": 2.16,
+		"reload_xmag_3_cooldown": 3.3,
 		"empty_xmag_3_feed": 1.63,
-		"empty_xmag_3_cooldown": 1.68
+		"empty_xmag_3_cooldown": 3.45
 	},
 	"can_crawl": false,
 	"can_slide": false,

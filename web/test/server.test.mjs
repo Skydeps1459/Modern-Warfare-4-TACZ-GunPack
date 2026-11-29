@@ -41,7 +41,7 @@ test("decodes UTF-8 GitHub contents payloads", () => {
 test("reads the live gun pack manifest", async () => {
   const manifest = await readGunPackManifest();
   assert.equal(manifest.namespace, "mw4");
-  assert.match(manifest.version, /-Release$/);
+  assert.match(manifest.version, /-(Release|Hofix|Hotfix)$/);
   assert.equal(manifest.license, "GPL-3.0");
   assert.ok(manifest.guns.length >= 14);
   assert.ok(manifest.guns.every((gun) => gun.id && gun.name && gun.iconUrl));
