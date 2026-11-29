@@ -1,6 +1,18 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.69",
+      "title": "更新夸克网盘分流链接",
+      "publishedAt": "2026-11-29T06:48:49Z",
+      "summary": "夸克网盘分流链接更换为 pan.quark.cn/s/6bfd96f7269e，首页下载区与更新日志页最新版本的夸克按钮同步指向新分享。",
+      "changes": [
+        "web/quark-mirror.json 分流地址更新为 https://pan.quark.cn/s/6bfd96f7269e。",
+        "首页下载区「夸克网盘分流」按钮与更新日志页最新版本分流按钮同步指向新链接。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
       "id": "website-v1.0.68",
       "title": "枪包下载同步至 1.14.0 并上线 M15 MOD 0",
       "publishedAt": "2026-11-29T06:35:29Z",
