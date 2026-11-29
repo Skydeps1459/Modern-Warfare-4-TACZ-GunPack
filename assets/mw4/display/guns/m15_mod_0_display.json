@@ -1,0 +1,115 @@
+{
+	"model_type": "mesh",
+	"model": "mw4:gun/m15_mod_0_geo",
+	"texture": "mw4:gun/uv/m15_mod_0",
+	"uv": [
+		"mw4:gun/uv/m15_mod_0",
+		"mw4:gun/uv/m15_mod_0_n",
+		"mw4:gun/uv/m15_mod_0_s"
+	],
+	"lod": {
+		"model": "mw4:gun/m15_mod_0_geo",
+		"texture": "mw4:gun/uv/m15_mod_0"
+	},
+	"hud": "mw4:gun/hud/m15_mod_0",
+	"slot": "mw4:gun/slot/m15_mod_0",
+	"ammo_count_style": "normal",
+	"damage_style": "per_projectile",
+	"animation": "mw4:m15_mod_0",
+	"state_machine": "mw4:m15_mod_0_state_machine",
+	"use_default_animation": "rifle",
+	"third_person_animation": "default",
+	"transform": {
+		"scale": {
+			"thirdperson": [
+				0.6,
+				0.6,
+				0.6
+			],
+			"ground": [
+				0.6,
+				0.6,
+				0.6
+			],
+			"fixed": [
+				1.2,
+				1.2,
+				1.2
+			]
+		}
+	},
+	"muzzle_flash": {
+		"texture": "tacz:flash/common_muzzle_flash",
+		"scale": 0.75
+	},
+	"iron_zoom": 1.5,
+	"shell": {
+		"initial_velocity": [
+			5,
+			2,
+			1
+		],
+		"random_velocity": [
+			1,
+			1,
+			0.25
+		],
+		"acceleration": [
+			0.0,
+			-10,
+			0.0
+		],
+		"angular_velocity": [
+			360,
+			-1200,
+			90
+		],
+		"living_time": 1.0
+	},
+	"sounds": {
+		"shoot": "mw4:m15/wpn_ar_hawk_fire_01.tnn.85.48000.all",
+		"shoot_3p": "mw4:m15/wpn_ar_hawk_fire_01.tnn.85.48000.all",
+		"silence": "mw4:m15/wpn_ar_hawk_mech_01.tnn.85.48000.all",
+		"silence_3p": "mw4:m15/wpn_ar_hawk_mech_01.tnn.85.48000.all",
+		"fire_select": "",
+		"flesh_hit": "mw4:hitmarker/mp_hit_indication_3c.lnn.75.48000.all",
+		"kill": "mw4:hitmarker/iw9_kill_alert.lnn.75.48000.all",
+		"melee_stock": "mw4:m15/melee_attack_gun_lrg_plr_01.tnn.75.48000.all"
+	},
+	"offhand_show": {
+		"pos": [
+			1,
+			20,
+			3.5
+		],
+		"rotate": [
+			0,
+			0,
+			60
+		],
+		"scale": [
+			0.5,
+			0.5,
+			0.5
+		]
+	},
+	"hotbar_show": {
+		"0": {
+			"pos": [
+				-1,
+				20,
+				3
+			],
+			"rotate": [
+				-180,
+				0,
+				120
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		}
+	}
+}
