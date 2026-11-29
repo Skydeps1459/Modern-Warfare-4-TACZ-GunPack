@@ -3,12 +3,12 @@
   "nameEn": "Modern Warfare 4",
   "description": "Modern Warfare 4 枪包。【开发预览版】正式版以加密发布包为准。",
   "descriptionEn": "Modern Warfare 4 gun pack. [Dev Preview] The official release is the encrypted pack.",
-  "version": "1.12.0-Release",
+  "version": "1.14.0-Release",
   "license": "GPL-3.0",
   "authors": [
     "MoreFun"
   ],
-  "packDate": "2026-11-22",
+  "packDate": "2026-11-29",
   "namespace": "mw4",
   "guns": [
     {
@@ -21,7 +21,7 @@
       "typeLabel": "手枪",
       "typeLabelEn": "Pistol",
       "sort": 2,
-      "iconUrl": "api/icons/deagle"
+      "iconUrl": "api/icons/deagle.png"
     },
     {
       "id": "m16a1",
@@ -33,7 +33,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 4,
-      "iconUrl": "api/icons/m16a1"
+      "iconUrl": "api/icons/m16a1.png"
     },
     {
       "id": "ak47",
@@ -45,7 +45,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 5,
-      "iconUrl": "api/icons/ak47"
+      "iconUrl": "api/icons/ak47.png"
     },
     {
       "id": "scar_h",
@@ -57,7 +57,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 6,
-      "iconUrl": "api/icons/scar_h"
+      "iconUrl": "api/icons/scar_h.png"
     },
     {
       "id": "awp",
@@ -69,7 +69,7 @@
       "typeLabel": "狙击步枪",
       "typeLabelEn": "Sniper Rifle",
       "sort": 7,
-      "iconUrl": "api/icons/awp"
+      "iconUrl": "api/icons/awp.png"
     },
     {
       "id": "mrad",
@@ -81,7 +81,7 @@
       "typeLabel": "狙击步枪",
       "typeLabelEn": "Sniper Rifle",
       "sort": 8,
-      "iconUrl": "api/icons/mrad"
+      "iconUrl": "api/icons/mrad.png"
     },
     {
       "id": "hk416d",
@@ -93,7 +93,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 9,
-      "iconUrl": "api/icons/hk416d"
+      "iconUrl": "api/icons/hk416d.png"
     },
     {
       "id": "hkg3",
@@ -105,7 +105,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 10,
-      "iconUrl": "api/icons/hkg3"
+      "iconUrl": "api/icons/hkg3.png"
     },
     {
       "id": "mk23",
@@ -117,7 +117,7 @@
       "typeLabel": "手枪",
       "typeLabelEn": "Pistol",
       "sort": 11,
-      "iconUrl": "api/icons/mk23"
+      "iconUrl": "api/icons/mk23.png"
     },
     {
       "id": "rpk",
@@ -129,7 +129,7 @@
       "typeLabel": "机枪",
       "typeLabelEn": "Machine Gun",
       "sort": 11,
-      "iconUrl": "api/icons/rpk"
+      "iconUrl": "api/icons/rpk.png"
     },
     {
       "id": "m700",
@@ -141,7 +141,7 @@
       "typeLabel": "狙击步枪",
       "typeLabelEn": "Sniper Rifle",
       "sort": 12,
-      "iconUrl": "api/icons/m700"
+      "iconUrl": "api/icons/m700.png"
     },
     {
       "id": "fn_fal",
@@ -153,7 +153,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 18,
-      "iconUrl": "api/icons/fn_fal"
+      "iconUrl": "api/icons/fn_fal.png"
     },
     {
       "id": "mcx_spear_lt",
@@ -165,7 +165,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 19,
-      "iconUrl": "api/icons/mcx_spear_lt"
+      "iconUrl": "api/icons/mcx_spear_lt.png"
     },
     {
       "id": "hk437",
@@ -177,7 +177,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 20,
-      "iconUrl": "api/icons/hk437"
+      "iconUrl": "api/icons/hk437.png"
     },
     {
       "id": "ak74m",
@@ -189,7 +189,7 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 21,
-      "iconUrl": "api/icons/ak74m"
+      "iconUrl": "api/icons/ak74m.png"
     },
     {
       "id": "hkg28",
@@ -201,7 +201,7 @@
       "typeLabel": "精确射手步枪",
       "typeLabelEn": "Marksman Rifle",
       "sort": 22,
-      "iconUrl": "api/icons/hkg28"
+      "iconUrl": "api/icons/hkg28.png"
     },
     {
       "id": "urgi",
@@ -213,7 +213,19 @@
       "typeLabel": "突击步枪",
       "typeLabelEn": "Assault Rifle",
       "sort": 23,
-      "iconUrl": "api/icons/urgi"
+      "iconUrl": "api/icons/urgi.png"
+    },
+    {
+      "id": "m15_mod_0",
+      "name": "M15 MOD 0",
+      "nameEn": "M15 MOD 0",
+      "description": "2035 年的六边形战士 火力 精度 操控样样均衡 换句话说 对枪输了再也没法甩锅给枪了",
+      "descriptionEn": "A 2035 all-rounder balanced in power accuracy and handling Which means if you lose the gunfight you have no one left to blame",
+      "type": "rifle",
+      "typeLabel": "突击步枪",
+      "typeLabelEn": "Assault Rifle",
+      "sort": 24,
+      "iconUrl": "api/icons/m15_mod_0.png"
     }
   ]
 }

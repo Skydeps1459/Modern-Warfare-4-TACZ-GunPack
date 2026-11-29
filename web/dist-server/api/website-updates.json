@@ -1,6 +1,108 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.68",
+      "title": "枪包下载同步至 1.14.0 并上线 M15 MOD 0",
+      "publishedAt": "2026-11-29T06:35:29Z",
+      "summary": "官网同步 1.14.0-Release：新增 M15 MOD 0 突击步枪，枪械总数增至 18 把，全站下载按钮、图标清单与更新日志同步至 v1.14.0-Release。",
+      "changes": [
+        "中英文 README 当前版本更新为 1.14.0-Release，枪械数由 17 把更新为 18 把。",
+        "枪械列表与图标接口新增 M15 MOD 0 突击步枪。",
+        "全站主下载地址与更新日志页同步收录 v1.14.0-Release 发布说明与附件。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.14.0-Release"
+    },
+    {
+      "id": "website-v1.0.67",
+      "title": "再次更新夸克网盘分流链接",
+      "publishedAt": "2026-11-26T11:16:00Z",
+      "summary": "夸克网盘分流链接更换为 pan.quark.cn/s/67a9bb81a38e，首页下载区与更新日志页最新版本的夸克按钮同步指向新分享。",
+      "changes": [
+        "web/quark-mirror.json 分流地址更新为 https://pan.quark.cn/s/67a9bb81a38e。",
+        "首页下载区「夸克网盘分流」按钮与更新日志页最新版本分流按钮同步指向新链接。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
+      "id": "website-v1.0.66",
+      "title": "更新夸克网盘分流链接",
+      "publishedAt": "2026-11-26T10:25:00Z",
+      "summary": "夸克网盘分流链接更换为 pan.quark.cn/s/72e787381cb8，首页下载区与更新日志页最新版本的夸克按钮同步指向新分享。",
+      "changes": [
+        "web/quark-mirror.json 分流地址更新为 https://pan.quark.cn/s/72e787381cb8。",
+        "首页下载区「夸克网盘分流」按钮与更新日志页最新版本分流按钮同步指向新链接。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
+      "id": "website-v1.0.65",
+      "title": "移动端更新日志页隐藏加速下载按钮",
+      "publishedAt": "2026-11-26T10:12:00Z",
+      "summary": "更新日志页（枪包版本详情）在移动端不再展示加速下载按钮：窄屏下每个版本只保留国内分流（夸克网盘）与 GitHub Release 原链，桌面端仍按后台总开关显示。",
+      "changes": [
+        "更新日志页窄屏（≤760px）不渲染加速下载按钮，GitHub Release 自动升级为主按钮。",
+        "监听视口断点变化，窗口跨过 760px 时自动重绘，避免按钮残留或缺失。",
+        "桌面端逻辑不变，继续由加速下载总开关控制显隐。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
+      "id": "website-v1.0.64",
+      "title": "枪包下载同步至 1.13.0 并下架 M4A1",
+      "publishedAt": "2026-11-26T09:55:27Z",
+      "summary": "官网同步 1.13.0-Release：新增 URGI 突击步枪，M4A1 从枪包数据层下架，枪械总数保持 17 把，全站下载按钮与加速线路切换到 v1.13.0-Release 附件。",
+      "changes": [
+        "中英文 README 当前版本更新为 1.13.0-Release，枪械数保持 17 把。",
+        "枪械列表新增 URGI 突击步枪。",
+        "枪械列表移除 M4A1，其名称与描述一并下架。",
+        "全站主下载地址与加速镜像测速结果切换到 v1.13.0-Release 发布附件。",
+        "更新日志页自动收录 1.13.0-Release 发布说明。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.13.0-Release"
+    },
+    {
+      "id": "website-v1.0.63",
+      "title": "移除首页与更新日志页的橙色关闭公告",
+      "publishedAt": "2026-11-25T18:00:00Z",
+      "summary": "应用户要求删除蓝奏云关闭提示与夸克合作公告两条橙色通知：首页下载区与详细更新页最新版本均不再显示关闭提示条，相关渲染逻辑一并移除。",
+      "changes": [
+        "首页（中英文）移除橙色关闭提示元素与其加载逻辑。",
+        "详细更新页最新版本不再渲染蓝奏云关闭/夸克合作提示条。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
+      "id": "website-v1.0.62",
+      "title": "橙色通知新增夸克合作公告",
+      "publishedAt": "2026-11-25T05:35:00Z",
+      "summary": "首页与更新日志页的橙色通知信息换行新增一条公告：作者与夸克达成合作，使用夸克镜像下载会产生收益，因此暂时关闭默认的加速下载通道，希望各位多多支持。中英文同步。",
+      "changes": [
+        "橙色通知支持多行显示（white-space: pre-line），新增夸克合作与加速通道关闭说明。",
+        "英文版同步新增对应公告。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": null
+    },
+    {
+      "id": "website-v1.0.61",
+      "title": "修复加速下载按钮隐藏失效",
+      "publishedAt": "2026-11-25T05:30:00Z",
+      "summary": "修复加速下载总开关关闭时首页按钮仍然显示的问题：按钮组件的 display 样式覆盖了 hidden 属性的默认隐藏效果，现已全局强制 hidden 生效。",
+      "changes": [
+        "全局补充 [hidden] { display: none !important }，确保带 hidden 属性的按钮真正隐藏。"
+      ],
+      "bugFixes": [
+        "开关关闭时首页「加速下载枪包」按钮未隐藏（.button 的 inline-flex 覆盖了 hidden 的 UA 样式）。"
+      ],
+      "releaseUrl": null
+    },
+    {
       "id": "website-v1.0.60",
       "title": "加速下载新增后台总开关（默认关闭）",
       "publishedAt": "2026-11-24T17:00:00Z",

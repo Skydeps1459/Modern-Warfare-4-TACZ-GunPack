@@ -1,6 +1,19 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.68",
+      "title": "枪包下载同步至 1.14.0 并上线 M15 MOD 0",
+      "publishedAt": "2026-11-29T06:35:29Z",
+      "summary": "官网同步 1.14.0-Release：新增 M15 MOD 0 突击步枪，枪械总数增至 18 把，全站下载按钮、图标清单与更新日志同步至 v1.14.0-Release。",
+      "changes": [
+        "中英文 README 当前版本更新为 1.14.0-Release，枪械数由 17 把更新为 18 把。",
+        "枪械列表与图标接口新增 M15 MOD 0 突击步枪。",
+        "全站主下载地址与更新日志页同步收录 v1.14.0-Release 发布说明与附件。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.14.0-Release"
+    },
+    {
       "id": "website-v1.0.67",
       "title": "再次更新夸克网盘分流链接",
       "publishedAt": "2026-11-26T11:16:00Z",

@@ -18,6 +18,11 @@
   box-sizing: border-box;
 }
 
+/* hidden 属性必须压过组件 display（.button 等是 inline-flex，会覆盖 UA 的 display:none） */
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1346,6 +1351,7 @@ footer .site-credit a {
   border: 1px solid var(--line);
   border-left: 3px solid var(--orange);
   background: rgba(255, 138, 61, 0.06);
+  white-space: pre-line;
 }
 
 .release-actions .mirror-closed-note {

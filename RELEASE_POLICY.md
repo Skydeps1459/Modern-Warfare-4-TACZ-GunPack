@@ -48,6 +48,7 @@ This policy applies to every update pushed to
 ## Website updates
 
 - `web/website-updates.json` is the source of truth for website update history.
+- Every gun-pack official release must also update the website in sync (`README.md`, `README.en.md`, `web/website-updates.json`, and `web/dist-server` static snapshot).
 - Every user-visible website change must add or update an entry in that file in
   the same commit.
 - The repository-driven website history is shown on `website-updates.html`; a

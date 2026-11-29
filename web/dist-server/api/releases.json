@@ -1,5 +1,35 @@
 [
   {
+    "tag": "v1.14.0-Release",
+    "name": "Modern Warfare 4 1.14.0-Release",
+    "url": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.14.0-Release",
+    "publishedAt": "2026-11-29T06:35:29Z",
+    "body": "# Modern Warfare 4 1.14.0-Release\n\n> 2035 年的六边形战士已就位 这回对枪输了真没法甩锅给枪了  \n> 作者小声BB:这枪纯为了满足减速带作者们来的 实战意义不大\n\n## 新增内容\n\n新增 M15 MOD 0 突击步枪\n\n- 30 发标准弹匣 扩容弹匣为 45 / 60 发 支持全自动与半自动\n- 使用 7.62x51mm 弹药 射速 700 发每分钟 配备独立黄铜抛壳外观\n- 支持安装瞄具 握把 枪口 扩容弹匣与镭射 装配瞄具时前后机瞄自动折叠\n- 包含完整换弹 扩容换弹 检视 快慢机切换与三段近战随机动作及独立音效 支持光影 PBR 材质\n\n## Bug 修复\n\n- **检视备用弹匣残留**：部分武器在检视动作期间枪身上会多出一个静止的备用弹匣 现在所有武器检视时不再出现多余弹匣\n\n## 安装\n\n> **⚠️ 重要提醒：要求 1.4.0 及以上版本的 TACZ: Arcana 模组**\n\n将 `Modern Warfare 4-1.14.0-Release.zip` 放入 `.minecraft/tacz/`，不要解压\n更新已加载的枪包时请先完全退出游戏\n\n## 校验\n\n- 枪包版本：`1.14.0-Release`\n- ZIP：`Modern Warfare 4-1.14.0-Release.zip`\n- 文件大小：`109956393`\n- SHA-256：`992CE3363AD34143757DDB1AB541409EC4FACE5D413B771407002BC00700AAE8`\n- 发布前检查：命名空间、动画/音效引用、打包内容、部署副本哈希\n\n## 下载\n\n- GitHub Release 附件：`Modern Warfare 4-1.14.0-Release.zip`\n",
+    "prerelease": false,
+    "downloadUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/download/v1.14.0-Release/Modern.Warfare.4-1.14.0-Release.zip",
+    "asset": {
+      "name": "Modern.Warfare.4-1.14.0-Release.zip",
+      "size": 109956393,
+      "downloadCount": 0,
+      "updatedAt": "2026-11-29T06:35:28Z"
+    }
+  },
+  {
+    "tag": "v1.13.0-Release",
+    "name": "Modern Warfare 4 1.13.0-Release",
+    "url": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.13.0-Release",
+    "publishedAt": "2026-11-26T09:55:27Z",
+    "body": "# Modern Warfare 4 1.13.0-Release\n\n> M4A1秽土转生 但音容犹在\n\n## 新增内容\n\n新增 URGI 突击步枪\n\n- 30 发标准弹匣 扩容弹匣为 40 / 50 / 60 发 支持全自动与半自动\n- 使用 5.56x45mm 弹药 射速 750 发每分钟\n- 默认装配原厂战术枪托 可更换瞄具 枪托 握把 枪口 扩容弹匣与镭射\n\n## 其他变更\n\n- M4A1 已从枪包下架 原有的存档内 M4A1 将不再显示\n\n## Bug 修复\n\n- URGI 换弹过程中可以开火 现在必须等换弹动作播完才能射击\n\n## 安装\n\n> **⚠️ 重要提醒：要求 1.4.0 及以上版本的 TACZ: Arcana 模组**\n\n将 `Modern Warfare 4-1.13.0-Release.zip` 放入 `.minecraft/tacz/`，不要解压\n更新已加载的枪包时请先完全退出游戏\n\n## 校验\n\n- 枪包版本：`1.13.0-Release`\n- ZIP：`Modern Warfare 4-1.13.0-Release.zip`\n- 文件大小：`86812599`\n- SHA-256：`D58A340892F73A604CC973AF873ACAF3CAD244D3AD1F91B6957284D750AAD7F1`\n- 发布前检查：命名空间、动画/音效引用、打包内容、部署副本哈希\n\n## 下载\n\n- GitHub Release 附件：`Modern Warfare 4-1.13.0-Release.zip`",
+    "prerelease": false,
+    "downloadUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/download/v1.13.0-Release/Modern.Warfare.4-1.13.0-Release.zip",
+    "asset": {
+      "name": "Modern.Warfare.4-1.13.0-Release.zip",
+      "size": 86812599,
+      "downloadCount": 276,
+      "updatedAt": "2026-11-26T11:10:49Z"
+    }
+  },
+  {
     "tag": "v1.12.0-Release",
     "name": "Modern Warfare 4 1.12.0-Release",
     "url": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.12.0-Release",
@@ -10,7 +40,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.12.0-Release.zip",
       "size": 85446366,
-      "downloadCount": 508,
+      "downloadCount": 1018,
       "updatedAt": "2026-11-22T20:09:22Z"
     }
   },
@@ -25,7 +55,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.11.0-Release.zip",
       "size": 83633421,
-      "downloadCount": 205,
+      "downloadCount": 237,
       "updatedAt": "2026-11-18T18:28:01Z"
     }
   },
@@ -55,7 +85,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.10.4-Release.zip",
       "size": 83027892,
-      "downloadCount": 569,
+      "downloadCount": 581,
       "updatedAt": "2026-11-01T09:26:27Z"
     }
   },
@@ -85,7 +115,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.10.1-Release.zip",
       "size": 83281438,
-      "downloadCount": 31,
+      "downloadCount": 34,
       "updatedAt": "2026-11-01T07:44:58Z"
     }
   },
@@ -100,7 +130,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.10.0-Release.zip",
       "size": 83272519,
-      "downloadCount": 440,
+      "downloadCount": 448,
       "updatedAt": "2026-10-31T21:14:11Z"
     }
   },
@@ -115,7 +145,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.8.2-Release.zip",
       "size": 26227354,
-      "downloadCount": 244,
+      "downloadCount": 246,
       "updatedAt": "2026-10-26T11:50:18Z"
     }
   },
@@ -155,7 +185,7 @@
     "asset": {
       "name": "Modern.Warfare.4-1.8.0-Release.zip",
       "size": 26229060,
-      "downloadCount": 284,
+      "downloadCount": 288,
       "updatedAt": "2026-10-25T11:14:40Z"
     }
   }
