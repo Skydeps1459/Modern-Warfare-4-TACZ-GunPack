@@ -1,6 +1,22 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.73",
+      "title": "枪包更新至 1.15.0-Release（新增 AN-94）",
+      "publishedAt": "2026-11-30T11:42:00Z",
+      "summary": "官网同步 1.15.0-Release：新增 AN-94 突击步枪（含全自动首两发 1800 RPM 超高速点射与 LabPBR 贴图），提升 M15 MOD 0 射速至 765 RPM，移除 mw4:drum_mag 弹鼓配件并统一武器描述为青色。",
+      "changes": [
+        "新增 AN-94 突击步枪，支持全自动首两发 1800 RPM 超高速点射（后续 650 RPM）、二连发点射与半自动模式，配备 45/50/60 发扩容与 LabPBR 贴图。",
+        "M15 MOD 0 全自动射速提升至 765 RPM；全包武器描述颜色统一为青色（§b）。",
+        "移除 mw4:drum_mag 弹鼓配件及其引用；中英文 README 与全站下载/更新日志同步切换至 v1.15.0-Release。"
+      ],
+      "bugFixes": [
+        "AN-94 空仓状态下正确隐藏弹匣内全部子弹模型。",
+        "AN-94 禁用 TACZ 默认快慢机音效并补齐命中/击杀反馈音效。"
+      ],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.15.0-Release"
+    },
+    {
       "id": "website-v1.0.72",
       "title": "更新夸克网盘分流链接",
       "publishedAt": "2026-11-29T19:04:34Z",
