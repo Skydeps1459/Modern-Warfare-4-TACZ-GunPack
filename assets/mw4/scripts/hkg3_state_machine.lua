@@ -25,16 +25,10 @@ local function isNoAmmo(context)
     return (not context:hasBulletInBarrel()) and (context:getAmmoCount() <= 0)
 end
 
--- 判断当前弹匣是否为弹鼓：3 级扩容（mag_extended_3 / mw4:drum_mag）即视为弹鼓
+-- 判断当前弹匣是否为弹鼓：扩容档（tacz:extended_mag_3 等）即视为弹鼓
 local function isDrumMag(context)
     -- 本枪只有基础弹匣 + 弹鼓两套模型：任何扩容档都按弹鼓处理
-    if context:getMagExtentLevel() >= 1 then
-        return true
-    end
-    if context.getAttachment == nil then
-        return false
-    end
-    return context:getAttachment("extended_mag") == "mw4:drum_mag"
+    return context:getMagExtentLevel() >= 1
 end
 
 local function runReloadAnimation(context)

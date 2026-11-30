@@ -2,7 +2,7 @@
 	"ammo": "mw4:m15_mod_0_ammo",
 	"ammo_amount": 30,
 	"bolt": "closed_bolt",
-	"rpm": 700,
+	"rpm": 765,
 	"bullet": {
 		"life": 0.9,
 		"bullet_amount": 1,
