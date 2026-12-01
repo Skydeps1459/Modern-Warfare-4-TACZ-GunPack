@@ -4,7 +4,7 @@
 
 [![Website](https://img.shields.io/badge/website-repository--linked-c7f36b)](https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/tree/main/web)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-c7f36b)](./LICENSE)
-[![Gun pack: GPL--3.0](https://img.shields.io/badge/gun%20pack-GPL--3.0-orange)](./GUNPACK-LICENSE.md)
+[![Gun pack: GPL--3.0 & CC BY--NC--ND 4.0](https://img.shields.io/badge/gun%20pack-GPL--3.0%20%26%20CC%20BY--NC--ND%204.0-orange)](./GUNPACK-LICENSE.md)
 
 Modern Warfare 4 is a TACZ gun pack for Minecraft Forge 1.20.1 and NeoForge
 1.21.1 with the namespace `mw4`. The current release is **1.15.0-Release**,
@@ -115,8 +115,9 @@ and all `.bak*` files from the TACZ zip.
 ## License
 
 - Gun-pack models, animations, textures, sounds, and content under
-  `assets/mw4/` and `data/mw4/` follow the TACZ project's **GPL-3.0** license.
-  See [`GUNPACK-LICENSE.md`](./GUNPACK-LICENSE.md) and
+  `assets/mw4/` and `data/mw4/` follow the TACZ project's **GPL-3.0** license
+  together with **CC BY-NC-ND 4.0** (Attribution-NonCommercial-NoDerivatives
+  4.0 International). See [`GUNPACK-LICENSE.md`](./GUNPACK-LICENSE.md) and
   [`GUNPACK-LICENSE.txt`](./GUNPACK-LICENSE.txt).
 - Website source, build scripts, and documentation use the
   [MIT License](./LICENSE).

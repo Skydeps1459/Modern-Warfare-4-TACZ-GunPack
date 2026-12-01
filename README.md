@@ -4,7 +4,7 @@
 
 [![Website](https://img.shields.io/badge/website-repository--linked-c7f36b)](https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/tree/main/web)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-c7f36b)](./LICENSE)
-[![Gun pack: GPL--3.0](https://img.shields.io/badge/gun%20pack-GPL--3.0-orange)](./GUNPACK-LICENSE.md)
+[![Gun pack: GPL--3.0 & CC BY--NC--ND 4.0](https://img.shields.io/badge/gun%20pack-GPL--3.0%20%26%20CC%20BY--NC--ND%204.0-orange)](./GUNPACK-LICENSE.md)
 
 Modern Warfare 4 是面向 Minecraft Forge 1.20.1 与 NeoForge 1.21.1 的 TACZ
 枪包，命名空间为 `mw4`。当前版本为 **1.15.0-Release**，包含 19 把枪、弹药、
@@ -120,7 +120,7 @@ python tools\repack_main.py
 授权按内容类型区分：
 
 - 枪包模型、动画、贴图、音效及 `assets/mw4/`、`data/mw4/` 下的枪包内容遵循
-  TACZ 官方使用 **GPL-3.0**，见
+  TACZ 官方 **GPL-3.0** 协议，并附加 **CC BY-NC-ND 4.0**（署名-非商业性使用-禁止演绎 4.0 国际）协议，见
   [`GUNPACK-LICENSE.md`](./GUNPACK-LICENSE.md) 与
   [`GUNPACK-LICENSE.txt`](./GUNPACK-LICENSE.txt)。
 - 网站源码、构建脚本和文档使用 [MIT License](./LICENSE)。
