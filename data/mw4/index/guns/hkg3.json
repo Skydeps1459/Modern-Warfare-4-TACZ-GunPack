@@ -4,5 +4,6 @@
   "data": "mw4:hkg3_data",
   "tooltip": "mw4.gun.hkg3.desc",
   "type": "rifle",
-  "sort": 10
+  "sort": 10,
+  "item_type": "modern_kinetic"
 }

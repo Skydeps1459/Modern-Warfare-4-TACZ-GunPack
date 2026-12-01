@@ -4,5 +4,6 @@
   "data": "mw4:scar_h_data",
   "tooltip": "mw4.gun.scar_h.desc",
   "type": "rifle",
-  "sort": 6
+  "sort": 6,
+  "item_type": "modern_kinetic"
 }

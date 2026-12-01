@@ -18,6 +18,7 @@ local AN94_SWITCH_MODE_TRACK = increment(static_track_top)
 local AN94_SIGHT_TRACK = increment(static_track_top)
 local AN94_AMMO_TRACK = increment(static_track_top)
 
+local start_state = setmetatable({}, {__index = main_track_states.start})
 local inspect_state = setmetatable({}, {__index = main_track_states.inspect})
 local idle_state = setmetatable({}, {__index = main_track_states.idle})
 local gun_kick_state = setmetatable({}, {__index = default.gun_kick_state})
@@ -162,6 +163,14 @@ local function runInspectAnimation(context)
     end
 end
 
+function start_state.transition(this, context, input)
+    local nextState = main_track_states.start.transition(this, context, input)
+    if (input == INPUT_DRAW and isNoAmmo(context)) then
+        context:runAnimation("draw", context:getTrack(STATIC_TRACK_LINE, MAIN_TRACK), false, PLAY_ONCE_STOP, 0)
+    end
+    return nextState
+end
+
 function idle_state.transition(this, context, input)
     if (input == INPUT_BAYONET_STOCK or input == INPUT_BAYONET_MUZZLE) then
         local index = nextMeleeIndex(this)
@@ -180,6 +189,15 @@ function idle_state.transition(this, context, input)
     end
     if (input == INPUT_PUT_AWAY) then
         context:stopAnimation(context:getTrack(STATIC_TRACK_LINE, AN94_SWITCH_MODE_TRACK))
+        if (isNoAmmo(context)) then
+            local put_away_time = context:getPutAwayTime()
+            local track = context:getTrack(STATIC_TRACK_LINE, MAIN_TRACK)
+            context:runAnimation("put_away", track, false, PLAY_ONCE_HOLD, put_away_time * 0.75)
+            context:setAnimationProgress(track, 1, true)
+            context:adjustAnimationProgress(track, -put_away_time, false)
+            this.main_track_states.final.isfinal = 1
+            return this.main_track_states.final
+        end
     end
     if (input == INPUT_INSPECT) then
         runInspectAnimation(context)
@@ -407,6 +425,7 @@ local M = setmetatable({
     base_track_state = base_track_state,
     gun_kick_state = gun_kick_state,
     main_track_states = setmetatable({
+        start = start_state,
         idle = idle_state,
         inspect = inspect_state
     }, {__index = main_track_states}),

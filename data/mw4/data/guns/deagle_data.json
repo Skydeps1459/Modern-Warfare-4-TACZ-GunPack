@@ -1,12 +1,12 @@
 {
-  "ammo": "mw4:50ae",
+  "ammo": "tacz:50ae",
   "rpm": 260,
   "script": "mw4:xmag_reload_logic",
   "script_param": {
     "reload_feed": 1.2,
     "reload_cooldown": 1.64,
     "empty_feed": 1.67,
-    "empty_cooldown": 2.0,
+    "empty_cooldown": 2,
     "reload_xmag_1_feed": 1.53,
     "reload_xmag_1_cooldown": 1.93,
     "empty_xmag_1_feed": 1.93,
@@ -23,42 +23,39 @@
   "bullet": {
     "life": 0.7,
     "bullet_amount": 1,
-    "damage": 8.6,
+    "damage": 12,
     "tracer_count_interval": 0,
+    "speed": 170,
+    "gravity": 0.15,
+    "knockback": 0.1,
+    "friction": 0.03,
+    "ignite_entity_time": 2,
+    "pierce": 1,
     "extra_damage": {
       "armor_ignore": 0.25,
       "head_shot_multiplier": 1.75,
       "damage_adjust": [
         {
           "distance": 15,
-          "damage": 8.6
+          "damage": 12
         },
         {
-          "distance": 30,
-          "damage": 7.5
-        },
-        {
-          "distance": 50,
-          "damage": 6.4
+          "distance": 20,
+          "damage": 10
         },
         {
           "distance": "infinite",
-          "damage": 5.4
+          "damage": 8
         }
       ]
     },
-    "speed": 170,
-    "gravity": 0.15,
-    "knockback": 0.1,
-    "friction": 0.03,
-    "ignite": false,
-    "pierce": 1,
     "explosion": {
       "explode": false,
-      "damage": 30,
+      "delay": 1,
       "radius": 0.75,
+      "damage": 30,
       "knockback": true,
-      "delay": 1
+      "destroy_block": false
     }
   },
   "ammo_amount": 7,
@@ -70,6 +67,7 @@
   "bolt": "closed_bolt",
   "reload": {
     "type": "magazine",
+    "infinite": false,
     "feed": {
       "empty": 1.75,
       "tactical": 1.25
@@ -85,7 +83,7 @@
   "sprint_time": 0.1,
   "weight": 2,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.1,
     "reload": 0
   },
@@ -167,5 +165,14 @@
     "sneak": 2.25,
     "lie": 1.5,
     "aim": 0.1
+  },
+  "can_crawl": false,
+  "can_slide": false,
+  "fire_sound": {
+    "fire_multiplier": 1,
+    "silence_multiplier": 1
+  },
+  "melee": {
+    "default": {}
   }
 }

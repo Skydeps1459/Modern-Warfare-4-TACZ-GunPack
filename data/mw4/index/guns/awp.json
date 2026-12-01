@@ -4,5 +4,6 @@
   "data": "mw4:awp_data",
   "tooltip": "mw4.gun.awp.desc",
   "type": "sniper",
-  "sort": 7
+  "sort": 7,
+  "item_type": "modern_kinetic"
 }

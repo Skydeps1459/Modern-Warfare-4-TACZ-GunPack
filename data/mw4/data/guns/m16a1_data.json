@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:556x45",
+  "ammo": "tacz:556x45",
   "ammo_amount": 20,
   "extended_mag_ammo_amount": [
     24,
@@ -62,7 +62,7 @@
     "infinite": false,
     "feed": {
       "empty": 1.45,
-      "tactical": 1.0
+      "tactical": 1
     },
     "cooldown": {
       "empty": 2.77,

@@ -1,4 +1,5 @@
 {
+  "type": "tacz:gun_smith_table_crafting",
   "materials": [
     {
       "item": {
@@ -22,6 +23,5 @@
   "result": {
     "type": "gun",
     "id": "mw4:ak74m"
-  },
-  "type": "tacz:gun_smith_table_crafting"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:308",
+  "ammo": "tacz:308",
   "ammo_amount": 5,
   "extended_mag_ammo_amount": [
     6,
@@ -80,7 +80,7 @@
   "bolt_action_time": 0.75,
   "weight": 6.5,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.5,
     "reload": -0.2
   },
@@ -187,7 +187,7 @@
   },
   "melee": {
     "distance": 1,
-    "cooldown": 1.0,
+    "cooldown": 1,
     "default": {
       "animation_type": "melee_stock",
       "distance": 0,

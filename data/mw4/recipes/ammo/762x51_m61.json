@@ -1,4 +1,5 @@
 {
+  "type": "tacz:gun_smith_table_crafting",
   "materials": [
     {
       "item": {
@@ -27,9 +28,7 @@
   ],
   "result": {
     "type": "ammo",
-    "group": "pd_cartridges",
-    "id": "mw4:762x51_m61",
+    "id": "mw4:762x51",
     "count": 60
-  },
-  "type": "tacz:gun_smith_table_crafting"
+  }
 }

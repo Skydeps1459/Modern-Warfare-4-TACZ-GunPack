@@ -1,9 +1,9 @@
 {
-	"name": "mw4.gun.an94.name",
-	"display": "mw4:an94_display",
-	"data": "mw4:an94_data",
-	"tooltip": "mw4.gun.an94.desc",
-	"type": "rifle",
-	"item_type": "modern_kinetic",
-	"sort": 25
+  "name": "mw4.gun.an94.name",
+  "display": "mw4:an94_display",
+  "data": "mw4:an94_data",
+  "tooltip": "mw4.gun.an94.desc",
+  "type": "rifle",
+  "item_type": "modern_kinetic",
+  "sort": 25
 }

@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:762x39",
+  "ammo": "tacz:762x39",
   "ammo_amount": 100,
   "bolt": "closed_bolt",
   "rpm": 630,
@@ -25,7 +25,7 @@
   "bullet": {
     "life": 0.9,
     "bullet_amount": 1,
-    "damage": 10,
+    "damage": 8,
     "tracer_count_interval": 0,
     "speed": 270,
     "gravity": 0.15,
@@ -38,12 +38,12 @@
       "head_shot_multiplier": 1.5,
       "damage_adjust": [
         {
-          "distance": 36,
-          "damage": 10
+          "distance": 22,
+          "damage": 8
         },
         {
-          "distance": 64,
-          "damage": 7
+          "distance": 28,
+          "damage": 6.5
         },
         {
           "distance": "infinite",
@@ -70,9 +70,9 @@
   "sprint_time": 0.23,
   "weight": 4.5,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.2,
-    "reload": 0.0
+    "reload": 0
   },
   "crawl_recoil_multiplier": 0.2,
   "fire_mode": [

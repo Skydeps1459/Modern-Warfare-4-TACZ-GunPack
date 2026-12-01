@@ -266249,7 +266249,7 @@
 				}
 			},
 			"sound_effects": {
-				"0.0": {
+				"0.0333": {
 					"effect": "mw4:hkg28/wfoly_plr_dm_golf28_raise_start.lnn.85.48000.all"
 				},
 				"0.35": {
@@ -273841,7 +273841,7 @@
 				}
 			},
 			"sound_effects": {
-				"0.0": {
+				"0.0333": {
 					"effect": "mw4:hkg28/wfoly_plr_dm_golf28_drop_start.lnn.85.48000.all"
 				}
 			}

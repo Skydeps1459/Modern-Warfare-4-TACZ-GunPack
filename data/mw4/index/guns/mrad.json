@@ -4,5 +4,6 @@
   "data": "mw4:mrad_data",
   "tooltip": "mw4.gun.mrad.desc",
   "type": "sniper",
-  "sort": 8
+  "sort": 8,
+  "item_type": "modern_kinetic"
 }

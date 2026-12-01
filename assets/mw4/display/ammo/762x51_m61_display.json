@@ -1,12 +1,12 @@
 {
+  "slot": "mw4:ammo/slot/762x51_m61",
   "model": "mw4:ammo/308",
   "texture": "mw4:ammo/uv/308",
-  "slot": "mw4:ammo/slot/762x51_m61",
-  "tracer_color": "#E08C40",
   "shell": {
     "model": "mw4:shell/308_shell",
     "texture": "mw4:shell/308_shell"
   },
+  "tracer_color": "#E08C40",
   "transform": {
     "scale": {
       "thirdperson": [

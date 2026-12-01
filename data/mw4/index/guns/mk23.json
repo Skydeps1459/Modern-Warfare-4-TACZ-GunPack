@@ -4,5 +4,6 @@
   "data": "mw4:mk23_data",
   "tooltip": "mw4.gun.mk23.desc",
   "type": "pistol",
-  "sort": 11
+  "sort": 11,
+  "item_type": "modern_kinetic"
 }

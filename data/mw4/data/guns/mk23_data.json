@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:45acp",
+  "ammo": "tacz:45acp",
   "ammo_amount": 12,
   "extended_mag_ammo_amount": [
     16,
@@ -30,7 +30,7 @@
   "bullet": {
     "life": 1,
     "bullet_amount": 1,
-    "damage": 2.1,
+    "damage": 9,
     "tracer_count_interval": 0,
     "speed": 190,
     "gravity": 0.15,
@@ -43,32 +43,33 @@
       "head_shot_multiplier": 1.75,
       "damage_adjust": [
         {
-          "distance": 20,
-          "damage": 2.1
+          "distance": 10,
+          "damage": 9
         },
         {
-          "distance": 50,
-          "damage": 1.9
+          "distance": 12,
+          "damage": 7
         },
         {
           "distance": "infinite",
-          "damage": 1.6
+          "damage": 5
         }
       ]
     },
     "explosion": {
       "explode": false,
-      "damage": 30,
+      "delay": 1,
       "radius": 0.75,
+      "damage": 30,
       "knockback": true,
-      "delay": 1
+      "destroy_block": false
     }
   },
   "reload": {
     "type": "magazine",
     "infinite": false,
     "feed": {
-      "empty": 1.0,
+      "empty": 1,
       "tactical": 1.06
     },
     "cooldown": {
@@ -82,9 +83,9 @@
   "sprint_time": 0.05,
   "weight": 1.4,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.1,
-    "reload": 0.0
+    "reload": 0
   },
   "fire_mode": [
     "semi"
@@ -169,5 +170,8 @@
   "fire_sound": {
     "fire_multiplier": 1,
     "silence_multiplier": 1
+  },
+  "melee": {
+    "default": {}
   }
 }

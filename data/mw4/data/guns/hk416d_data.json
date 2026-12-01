@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:556x45",
+  "ammo": "tacz:556x45",
   "ammo_amount": 30,
   "extended_mag_ammo_amount": [
     45,
@@ -11,7 +11,7 @@
   "script": "mw4:xmag_reload_logic",
   "script_param": {
     "reload_feed": 1.55,
-    "reload_cooldown": 2.0,
+    "reload_cooldown": 2,
     "empty_feed": 1.81,
     "empty_cooldown": 2.3,
     "reload_xmag_1_feed": 1.88,
@@ -30,7 +30,7 @@
   "bullet": {
     "life": 0.9,
     "bullet_amount": 1,
-    "damage": 6.5,
+    "damage": 5.8,
     "tracer_count_interval": 0,
     "speed": 290,
     "gravity": 0.15,
@@ -66,7 +66,7 @@
     },
     "cooldown": {
       "empty": 2.3,
-      "tactical": 2.0
+      "tactical": 2
     }
   },
   "draw_time": 0.47,

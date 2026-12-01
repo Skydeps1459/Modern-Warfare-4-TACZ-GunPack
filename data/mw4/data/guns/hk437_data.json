@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:hk437_ammo",
+  "ammo": "tacz:556x45",
   "ammo_amount": 30,
   "extended_mag_ammo_amount": [
     45,
@@ -7,11 +7,11 @@
     60
   ],
   "bolt": "closed_bolt",
-  "rpm": 703,
+  "rpm": 730,
   "script": "mw4:xmag_reload_logic",
   "script_param": {
     "reload_feed": 1.5,
-    "reload_cooldown": 3.0,
+    "reload_cooldown": 3,
     "reload_xmag_1_feed": 1.7,
     "reload_xmag_1_cooldown": 3.45,
     "reload_xmag_2_feed": 1.7,
@@ -30,7 +30,7 @@
   "bullet": {
     "life": 0.9,
     "bullet_amount": 1,
-    "damage": 8.6,
+    "damage": 7.6,
     "tracer_count_interval": 0,
     "speed": 290,
     "gravity": 0.15,
@@ -43,11 +43,11 @@
       "head_shot_multiplier": 1.5,
       "damage_adjust": [
         {
-          "distance": 30,
-          "damage": 8.6
+          "distance": 20,
+          "damage": 7.6
         },
         {
-          "distance": 60,
+          "distance": 24,
           "damage": 6.6
         },
         {
@@ -66,7 +66,7 @@
     },
     "cooldown": {
       "empty": 3.15,
-      "tactical": 3.0
+      "tactical": 3
     }
   },
   "draw_time": 0.77,

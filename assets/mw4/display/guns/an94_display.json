@@ -69,8 +69,8 @@
 		"head_hit": "mw4:hitmarker/mp_hit_indication_3c.lnn.75.48000.all",
 		"flesh_hit": "mw4:hitmarker/mp_hit_indication_3c.lnn.75.48000.all",
 		"kill": "mw4:hitmarker/iw9_kill_alert.lnn.75.48000.all",
-		"melee_stock": "",
-		"melee_push": ""
+		"melee_push": "",
+		"melee_stock": ""
 	},
 	"offhand_show": {
 		"pos": [

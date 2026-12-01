@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:338",
+  "ammo": "tacz:338",
   "ammo_amount": 5,
   "extended_mag_ammo_amount": [
     6,
@@ -30,7 +30,7 @@
   "bullet": {
     "life": 0.9,
     "bullet_amount": 1,
-    "damage": 27.3,
+    "damage": 30,
     "tracer_count_interval": 0,
     "speed": 575,
     "gravity": 0.15,
@@ -58,10 +58,11 @@
     },
     "explosion": {
       "explode": false,
-      "damage": 60,
+      "delay": 1,
       "radius": 1.25,
+      "damage": 60,
       "knockback": true,
-      "delay": 1
+      "destroy_block": false
     }
   },
   "reload": {
@@ -83,7 +84,7 @@
   "bolt_action_time": 1.15,
   "weight": 6.9,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.4,
     "reload": -0.2
   },

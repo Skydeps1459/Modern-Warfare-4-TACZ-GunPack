@@ -1,5 +1,5 @@
 {
-  "ammo": "mw4:338",
+  "ammo": "tacz:338",
   "ammo_amount": 10,
   "extended_mag_ammo_amount": [
     10,
@@ -14,6 +14,12 @@
     "bullet_amount": 1,
     "damage": 27.3,
     "tracer_count_interval": 0,
+    "speed": 575,
+    "gravity": 0.15,
+    "knockback": 0,
+    "friction": 0.015,
+    "ignite_entity_time": 2,
+    "pierce": 3,
     "extra_damage": {
       "armor_ignore": 0.75,
       "head_shot_multiplier": 2.5,
@@ -32,22 +38,18 @@
         }
       ]
     },
-    "speed": 575,
-    "gravity": 0.15,
-    "knockback": 0,
-    "friction": 0.015,
-    "ignite": false,
-    "pierce": 3,
     "explosion": {
       "explode": false,
-      "damage": 60,
+      "delay": 1,
       "radius": 1.5,
+      "damage": 60,
       "knockback": true,
-      "delay": 1
+      "destroy_block": false
     }
   },
   "reload": {
     "type": "magazine",
+    "infinite": false,
     "feed": {
       "empty": 4.21,
       "tactical": 2.6
@@ -64,7 +66,7 @@
   "bolt_action_time": 1.05,
   "weight": 6.5,
   "movement_speed": {
-    "base": 0.0,
+    "base": 0,
     "aim": -0.3,
     "reload": -0.2
   },
@@ -220,7 +222,8 @@
   },
   "fire_sound": {
     "fire_multiplier": 1.5,
-    "silence_multiplier": 1.0
+    "silence_multiplier": 1
   },
-  "script": "mw4:quick_empty_reload"
+  "script": "mw4:quick_empty_reload",
+  "can_crawl": false
 }

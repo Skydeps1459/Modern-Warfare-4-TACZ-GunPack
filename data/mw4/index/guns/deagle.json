@@ -4,5 +4,6 @@
   "data": "mw4:deagle_data",
   "tooltip": "mw4.gun.deagle.desc",
   "type": "pistol",
-  "sort": 2
+  "sort": 2,
+  "item_type": "modern_kinetic"
 }
