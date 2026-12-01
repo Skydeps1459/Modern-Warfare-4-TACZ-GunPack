@@ -150,7 +150,6 @@
     "scope",
     "stock",
     "grip",
-    "muzzle",
     "extended_mag"
   ],
   "script": "mw4:an94_logic",
