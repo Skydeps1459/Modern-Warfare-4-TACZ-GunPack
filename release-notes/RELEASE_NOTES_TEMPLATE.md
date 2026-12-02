@@ -24,7 +24,7 @@
 
 ## 安装
 
-> **⚠️ 重要提醒：要求 1.4.0 及以上版本的 TACZ: Arcana 模组**
+> **⚠️ 重要提醒：要求 1.4.0 及以上版本的 TACZ: Arcana 模组 与 TACZ Mesh Loader 0.2.1+ 模组**
 
 将 `Modern Warfare 4-<版本号>.zip` 放入 `.minecraft/tacz/`，不要解压
 更新已加载的枪包时请先完全退出游戏
