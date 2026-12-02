@@ -108,53 +108,10 @@
 
       <section id="blog-panel" class="panel hidden">
         <div class="account-row">
-          <span>作者个人博客（仅仓库所有者可创建与编辑）</span>
-          <button id="blog-new-btn" class="button-secondary" type="button">新建文章</button>
+          <span>作者个人博客（GitHub Issues 管理）</span>
+          <a class="button button-secondary" href="https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/issues/new?labels=blog" rel="noreferrer" target="_blank">在 GitHub 新建博客 Issue ↗</a>
         </div>
-
-        <div id="blog-list" class="blog-admin-list" aria-live="polite"></div>
-
-        <form id="blog-form">
-          <input id="blog-id" type="hidden">
-          <p id="blog-mode-label" class="form-hint">当前模式：新建文章</p>
-          <label>
-            文章标题（中文）
-            <input id="blog-title" maxlength="120" required placeholder="输入中文标题">
-          </label>
-          <label>
-            文章标题（英文，可选）
-            <input id="blog-title-en" maxlength="160" placeholder="Optional English title">
-          </label>
-          <label>
-            标签（中文，逗号分隔）
-            <input id="blog-tags" maxlength="120" placeholder="例如：开发手记, 枪械设计">
-          </label>
-          <label>
-            标签（英文，逗号分隔，可选）
-            <input id="blog-tags-en" maxlength="120" placeholder="e.g. Devlog, Weapon Design">
-          </label>
-          <label>
-            摘要（中文，可选；留空自动截取正文）
-            <textarea id="blog-summary" rows="2" maxlength="300"></textarea>
-          </label>
-          <label>
-            摘要（英文，可选）
-            <textarea id="blog-summary-en" rows="2" maxlength="400"></textarea>
-          </label>
-          <label>
-            正文（中文，支持基础 Markdown：标题 / 列表 / 引用 / 代码 / 链接）
-            <textarea id="blog-content" rows="8" maxlength="40000" required></textarea>
-          </label>
-          <label>
-            正文（英文，可选）
-            <textarea id="blog-content-en" rows="8" maxlength="40000"></textarea>
-          </label>
-          <div class="blog-form-actions">
-            <button type="submit">发布 / 保存文章</button>
-            <button id="blog-delete-btn" class="button-danger hidden" type="button">删除文章</button>
-          </div>
-          <p id="blog-save-status" role="status"></p>
-        </form>
+        <p class="form-hint">博客已切换为 GitHub Issues 驱动：仅仓库所有者（Skydeps1459）创建并带有 <code>blog</code> 标签的开放 Issue 会自动同步到官网「作者博客」板块；如需中英双语正文，可在正文中使用 <code>---en---</code> 分隔中文与英文内容。</p>
       </section>
     </main>
     <script src="/admin/app.js" type="module"></script>

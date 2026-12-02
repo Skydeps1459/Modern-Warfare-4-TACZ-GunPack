@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -9,7 +9,6 @@ const serverDir = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(serverDir, "..");
 const publicDir = join(serverDir, "public");
 const websiteUpdatesPath = join(serverDir, "website-updates.json");
-const blogPostsPath = join(serverDir, "blog-posts.json");
 const domesticMirrorPath = join(serverDir, "domestic-mirror.json");
 const mobileMirrorPath = join(serverDir, "mobile-mirror.json");
 const quarkMirrorPath = join(serverDir, "quark-mirror.json");
@@ -455,100 +454,47 @@ export async function readWebsiteUpdates() {
   });
 }
 
-export async function readBlogPosts() {
-  const payload = await readJson(blogPostsPath).catch(() => ({ posts: [] }));
-  const posts = Array.isArray(payload?.posts) ? payload.posts : [];
-  return [...posts].sort((left, right) => {
-    const leftTime = new Date(left.publishedAt || 0).getTime();
-    const rightTime = new Date(right.publishedAt || 0).getTime();
-    return rightTime - leftTime;
-  });
-}
+export function normalizeBlogIssue(issue, adminId = ADMIN_GITHUB_ID, adminLogin = ADMIN_GITHUB_LOGIN) {
+  if (!issue || issue.pull_request) return null;
+  if (issue.state && issue.state !== "open") return null;
+  const userId = Number(issue.user?.id);
+  const userLogin = String(issue.user?.login || "").toLowerCase();
+  const isOwner = userId === Number(adminId)
+    || (Boolean(adminLogin) && userLogin === String(adminLogin).toLowerCase());
+  if (!isOwner) return null;
 
-function normalizeBlogTags(raw) {
-  const list = Array.isArray(raw)
-    ? raw
-    : String(raw || "").split(/[,，]/);
-  return list
-    .map((item) => String(item || "").trim())
-    .filter(Boolean)
-    .slice(0, 6)
-    .map((item) => item.slice(0, 24));
-}
+  const rawBody = String(issue.body || "").replace(/\r\n/g, "\n");
+  const enSplit = rawBody.split(/\n---en---\n/i);
+  const content = (enSplit[0] || "").trim();
+  const contentEn = (enSplit[1] || "").trim();
+  const summarize = (text) => text
+    .replace(/^#{1,4}\s+.*$/gm, "")
+    .replace(/[#>*`\[\]()\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
 
-export function validateBlogPostInput(input) {
-  const id = String(input?.id || "").trim();
-  if (id && !/^[a-z0-9._-]{3,80}$/i.test(id)) {
-    throw new Error("文章 ID 仅支持 3-80 位字母、数字、点、下划线或连字符。");
-  }
-  const title = String(input?.title || "").trim();
-  if (!title || title.length > 120) {
-    throw new Error("文章标题（中文）必须为 1-120 个字符。");
-  }
-  const titleEn = String(input?.titleEn || "").trim().slice(0, 160);
-  const summary = String(input?.summary || "").trim().slice(0, 300);
-  const summaryEn = String(input?.summaryEn || "").trim().slice(0, 400);
-  const content = String(input?.content || "").trim();
-  if (!content || content.length > 40_000) {
-    throw new Error("文章正文（中文）不能为空且不能超过 40000 个字符。");
-  }
-  const contentEn = String(input?.contentEn || "").trim().slice(0, 40_000);
-  const tags = normalizeBlogTags(input?.tags);
-  const tagsEn = normalizeBlogTags(input?.tagsEn);
+  const labels = Array.isArray(issue.labels)
+    ? issue.labels
+        .map((label) => (typeof label === "string" ? label : label?.name))
+        .map((name) => String(name || "").trim())
+        .filter((name) => name && name.toLowerCase() !== "blog")
+    : [];
+
   return {
-    id,
-    title,
-    titleEn,
-    summary,
-    summaryEn,
+    id: `issue-${issue.number}`,
+    number: issue.number,
+    title: String(issue.title || "").trim(),
+    url: issue.html_url || "",
+    author: issue.user?.login || adminLogin,
+    publishedAt: issue.created_at,
+    updatedAt: issue.updated_at || issue.created_at,
+    tags: labels,
+    summary: summarize(content),
+    summaryEn: contentEn ? summarize(contentEn) : "",
     content,
-    contentEn,
-    tags,
-    tagsEn
+    contentEn
   };
-}
-
-export function upsertBlogPost(posts, input, nowIso = new Date().toISOString(), author = ADMIN_GITHUB_LOGIN) {
-  const clean = validateBlogPostInput(input);
-  const existingIndex = clean.id
-    ? posts.findIndex((item) => item.id === clean.id)
-    : -1;
-  const generatedId = clean.id
-    || `post-${nowIso.slice(0, 10).replace(/-/g, "")}-${randomBytes(3).toString("hex")}`;
-  const existing = existingIndex >= 0 ? posts[existingIndex] : null;
-  const nextPost = {
-    id: generatedId,
-    title: clean.title,
-    titleEn: clean.titleEn,
-    author: existing?.author || author,
-    publishedAt: existing?.publishedAt || nowIso,
-    updatedAt: nowIso,
-    tags: clean.tags,
-    tagsEn: clean.tagsEn,
-    summary: clean.summary || clean.content.replace(/[#>*`\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140),
-    summaryEn: clean.summaryEn,
-    content: clean.content,
-    contentEn: clean.contentEn
-  };
-  const nextPosts = existingIndex >= 0
-    ? posts.map((item, idx) => (idx === existingIndex ? nextPost : item))
-    : [nextPost, ...posts];
-  nextPosts.sort((left, right) =>
-    new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
-  );
-  return { post: nextPost, posts: nextPosts, created: existingIndex < 0 };
-}
-
-export function deleteBlogPostById(posts, rawId) {
-  const id = String(rawId || "").trim();
-  if (!id || !/^[a-z0-9._-]{3,80}$/i.test(id)) {
-    throw new Error("请提供有效的文章 ID。");
-  }
-  const nextPosts = posts.filter((item) => item.id !== id);
-  if (nextPosts.length === posts.length) {
-    throw new Error("未找到对应的博客文章。");
-  }
-  return nextPosts;
 }
 
 async function getGunPackManifest() {
@@ -659,9 +605,13 @@ async function getGitHubData(force = false) {
 
   const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const token = process.env.GITHUB_TOKEN;
-  const [repoResult, releasesResult] = await Promise.allSettled([
+  const [repoResult, releasesResult, issuesResult] = await Promise.allSettled([
     githubRequest(apiBase, token),
-    githubRequest(`${apiBase}/releases?per_page=30`, token)
+    githubRequest(`${apiBase}/releases?per_page=30`, token),
+    githubRequest(
+      `${apiBase}/issues?state=open&labels=blog&creator=${encodeURIComponent(ADMIN_GITHUB_LOGIN)}&per_page=30`,
+      token
+    )
   ]);
 
   const repository = repoResult.status === "fulfilled"
@@ -684,12 +634,17 @@ async function getGitHubData(force = false) {
         releasesResult.value.filter((release) => !release.draft).map(normalizeRelease)
       )
     : [];
+  const blogPosts = issuesResult.status === "fulfilled"
+    ? sortReleasesByDate(
+        issuesResult.value.map((issue) => normalizeBlogIssue(issue)).filter(Boolean)
+      )
+    : [];
   const release = pickPackRelease(releases);
-  const errors = [repoResult, releasesResult]
+  const errors = [repoResult, releasesResult, issuesResult]
     .filter((result) => result.status === "rejected")
     .map((result) => result.reason?.message || "GitHub request failed");
 
-  cache.github = { repository, release, releases };
+  cache.github = { repository, release, releases, blogPosts };
   cache.githubAt = now;
   cache.githubError = errors.length ? errors.join("; ") : null;
   return { data: cache.github, error: cache.githubError };
@@ -850,18 +805,6 @@ async function writeAcceleratorToGitHub(accessToken, config) {
   );
 }
 
-async function writeBlogPostsToGitHub(accessToken, posts, commitMessage) {
-  const payload = { posts };
-  const commit = await writeMirrorJsonToGitHub(
-    accessToken,
-    "web/blog-posts.json",
-    commitMessage,
-    payload
-  );
-  await writeFile(blogPostsPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-  return commit;
-}
-
 async function handleRequest(request, response) {
   applySecurityHeaders(response);
   const method = request.method || "GET";
@@ -871,9 +814,7 @@ async function handleRequest(request, response) {
     && (url.pathname === "/api/admin/domestic-mirror"
       || url.pathname === "/api/admin/mobile-mirror"
       || url.pathname === "/api/admin/quark-mirror"
-      || url.pathname === "/api/admin/accelerator"
-      || url.pathname === "/api/admin/blog-posts"
-      || url.pathname === "/api/admin/blog-posts/delete");
+      || url.pathname === "/api/admin/accelerator");
   if (!["GET", "HEAD"].includes(method) && !adminPost) {
     sendJson(response, 405, { error: "Method not allowed" });
     return;
@@ -984,8 +925,7 @@ async function handleRequest(request, response) {
         url: "",
         password: ""
       })),
-      accelerator: await readAcceleratorConfig(),
-      blogPosts: await readBlogPosts()
+      accelerator: await readAcceleratorConfig()
     });
     return;
   }
@@ -1003,30 +943,7 @@ async function handleRequest(request, response) {
 
     try {
       const body = JSON.parse(await readRequestBody(request));
-      if (url.pathname === "/api/admin/blog-posts") {
-        const currentPosts = await readBlogPosts();
-        const { post, posts, created } = upsertBlogPost(
-          currentPosts,
-          body,
-          new Date().toISOString(),
-          adminSession.user?.login || ADMIN_GITHUB_LOGIN
-        );
-        const commit = await writeBlogPostsToGitHub(
-          adminSession.accessToken,
-          posts,
-          `${created ? "Create" : "Update"} author blog post ${post.id}`
-        );
-        sendJson(response, 200, { ok: true, post, posts, commit });
-      } else if (url.pathname === "/api/admin/blog-posts/delete") {
-        const currentPosts = await readBlogPosts();
-        const posts = deleteBlogPostById(currentPosts, body?.id);
-        const commit = await writeBlogPostsToGitHub(
-          adminSession.accessToken,
-          posts,
-          `Delete author blog post ${String(body?.id || "").trim()}`
-        );
-        sendJson(response, 200, { ok: true, posts, commit });
-      } else if (url.pathname === "/api/admin/accelerator") {
+      if (url.pathname === "/api/admin/accelerator") {
         const config = validateAcceleratorConfig(body);
         const commit = await writeAcceleratorToGitHub(adminSession.accessToken, config);
         sendJson(response, 200, { ok: true, accelerator: config, commit });
@@ -1116,8 +1033,10 @@ async function handleRequest(request, response) {
   }
 
   if (url.pathname === "/api/blog-posts") {
+    const github = await getGitHubData(url.searchParams.get("refresh") === "1");
     sendJson(response, 200, {
-      posts: await readBlogPosts()
+      posts: github.data?.blogPosts || [],
+      error: github.error
     });
     return;
   }

@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  normalizeBlogIssue,
   normalizeRelease,
   readGunPackManifest,
   readWebsiteUpdates,
@@ -41,6 +42,32 @@ export async function fetchStaticReleases({
     return sortReleasesByDate(releases.filter((release) => !release.draft).map(normalizeRelease));
   } catch (error) {
     console.warn(`Could not snapshot GitHub Releases: ${error.message}`);
+    return [];
+  }
+}
+
+export async function fetchStaticBlogPosts({
+  owner = repositoryOwner,
+  repo = repositoryName,
+  token = process.env.GITHUB_TOKEN
+} = {}) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mw4-gunpack-pages-build",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=open&labels=blog&creator=${encodeURIComponent(owner)}&per_page=30`,
+      { headers, signal: AbortSignal.timeout(10_000) }
+    );
+    if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+    const issues = await response.json();
+    return sortReleasesByDate(issues.map((issue) => normalizeBlogIssue(issue)).filter(Boolean));
+  } catch (error) {
+    console.warn(`Could not snapshot GitHub Blog Issues: ${error.message}`);
     return [];
   }
 }
@@ -220,9 +247,10 @@ export async function buildStaticSite() {
   }
   await mkdir(englishDetailOutputDir, { recursive: true });
 
-  const [manifest, releases, repository, downloadedSelection] = await Promise.all([
+  const [manifest, releases, blogPosts, repository, downloadedSelection] = await Promise.all([
     readGunPackManifest(),
     fetchStaticReleases(),
+    fetchStaticBlogPosts(),
     fetchStaticRepository(),
     readFile(join(webDir, "download-selection.json"), "utf8")
       .then(JSON.parse)
@@ -245,7 +273,11 @@ export async function buildStaticSite() {
     "utf8"
   );
   await cp(join(webDir, "website-updates.json"), join(distDir, "api", "website-updates.json"));
-  await cp(join(webDir, "blog-posts.json"), join(distDir, "api", "blog-posts.json"));
+  await writeFile(
+    join(distDir, "api", "blog-posts.json"),
+    `${JSON.stringify({ posts: blogPosts }, null, 2)}\n`,
+    "utf8"
+  );
   await cp(join(webDir, "domestic-mirror.json"), join(distDir, "api", "domestic-mirror.json"));
   await cp(join(webDir, "mobile-mirror.json"), join(distDir, "api", "mobile-mirror.json"));
   await cp(join(webDir, "quark-mirror.json"), join(distDir, "api", "quark-mirror.json"));

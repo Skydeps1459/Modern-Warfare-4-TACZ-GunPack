@@ -29,7 +29,19 @@ function createBlogEntry(post) {
   time.dateTime = localized.publishedAt || "";
   time.textContent = formatBlogDate(localized.publishedAt);
   copy.append(author, heading, time);
-  header.append(copy);
+
+  const actions = document.createElement("div");
+  actions.className = "release-actions";
+  if (localized.url) {
+    const issueLink = document.createElement("a");
+    issueLink.className = "button button-outline";
+    issueLink.href = localized.url;
+    issueLink.rel = "noreferrer";
+    issueLink.target = "_blank";
+    issueLink.textContent = uiText("GitHub Issue ↗", "GitHub Issue ↗");
+    actions.append(issueLink);
+  }
+  header.append(copy, actions);
 
   if (localized.tags.length > 0) {
     const tags = document.createElement("div");
@@ -40,7 +52,7 @@ function createBlogEntry(post) {
       chip.textContent = label;
       tags.append(chip);
     }
-    header.append(tags);
+    copy.append(tags);
   }
 
   const facts = document.createElement("div");

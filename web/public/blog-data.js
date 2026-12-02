@@ -5,7 +5,10 @@ import {
   uiText
 } from "./i18n.js?v=20261101-1";
 
-const BLOG_RAW_URL = "https://raw.githubusercontent.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/main/web/blog-posts.json";
+const OWNER_LOGIN = "Skydeps1459";
+const OWNER_ID = 317516594;
+const GITHUB_BLOG_ISSUES_API =
+  "https://api.github.com/repos/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/issues?state=open&labels=blog&creator=Skydeps1459&per_page=30";
 
 const dateFormatter = new Intl.DateTimeFormat(intlLocale(), {
   year: "numeric",
@@ -17,6 +20,52 @@ export function formatBlogDate(value) {
   if (!value) return "--";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "--" : dateFormatter.format(date);
+}
+
+export function normalizeBlogIssue(issue) {
+  if (!issue) return null;
+  if (issue.id && typeof issue.content === "string") return issue;
+  if (issue.pull_request) return null;
+  if (issue.state && issue.state !== "open") return null;
+
+  const userId = Number(issue.user?.id);
+  const userLogin = String(issue.user?.login || "").toLowerCase();
+  if (userId !== OWNER_ID && userLogin !== OWNER_LOGIN.toLowerCase()) {
+    return null;
+  }
+
+  const rawBody = String(issue.body || "").replace(/\r\n/g, "\n");
+  const enSplit = rawBody.split(/\n---en---\n/i);
+  const content = (enSplit[0] || "").trim();
+  const contentEn = (enSplit[1] || "").trim();
+  const summarize = (text) => text
+    .replace(/^#{1,4}\s+.*$/gm, "")
+    .replace(/[#>*`\[\]()\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+
+  const labels = Array.isArray(issue.labels)
+    ? issue.labels
+        .map((label) => (typeof label === "string" ? label : label?.name))
+        .map((name) => String(name || "").trim())
+        .filter((name) => name && name.toLowerCase() !== "blog")
+    : [];
+
+  return {
+    id: `issue-${issue.number}`,
+    number: issue.number,
+    title: String(issue.title || "").trim(),
+    url: issue.html_url || "",
+    author: issue.user?.login || OWNER_LOGIN,
+    publishedAt: issue.created_at,
+    updatedAt: issue.updated_at || issue.created_at,
+    tags: labels,
+    summary: summarize(content),
+    summaryEn: contentEn ? summarize(contentEn) : "",
+    content,
+    contentEn
+  };
 }
 
 export function localizeBlogPost(post) {
@@ -41,8 +90,8 @@ export function localizeBlogPost(post) {
   };
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+async function fetchJson(url, accept = "application/json") {
+  const response = await fetch(url, { headers: { Accept: accept }, cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -55,19 +104,25 @@ export async function loadBlogPosts(baseUrl = siteBaseUrl()) {
   localApi.searchParams.set("v", Date.now().toString());
   const staticApi = new URL("api/blog-posts.json", siteBase);
   staticApi.searchParams.set("v", Date.now().toString());
-  const liveRaw = new URL(BLOG_RAW_URL);
-  liveRaw.searchParams.set("v", Date.now().toString());
 
-  for (const source of [localApi, staticApi, liveRaw]) {
+  const sources = [
+    { url: localApi, accept: "application/json" },
+    { url: GITHUB_BLOG_ISSUES_API, accept: "application/vnd.github+json" },
+    { url: staticApi, accept: "application/json" }
+  ];
+
+  for (const source of sources) {
     try {
-      const payload = await fetchJson(source);
-      if (Array.isArray(payload?.posts)) {
-        return [...payload.posts].sort((left, right) =>
+      const payload = await fetchJson(source.url, source.accept);
+      const rawItems = Array.isArray(payload) ? payload : payload?.posts;
+      if (Array.isArray(rawItems)) {
+        const posts = rawItems.map(normalizeBlogIssue).filter(Boolean);
+        return posts.sort((left, right) =>
           new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
         );
       }
     } catch (error) {
-      console.info(`Blog source unavailable: ${source}`, error.message);
+      console.info(`Blog source unavailable: ${source.url}`, error.message);
     }
   }
   return [];
@@ -177,7 +232,9 @@ export function createHomeBlogCard(post) {
   meta.className = "update-meta";
   const author = document.createElement("span");
   author.className = "update-version";
-  author.textContent = localized.author || "Skydeps1459";
+  author.textContent = localized.number
+    ? `${localized.author || OWNER_LOGIN} #${localized.number}`
+    : (localized.author || OWNER_LOGIN);
   const time = document.createElement("time");
   time.dateTime = localized.publishedAt || "";
   time.textContent = formatBlogDate(localized.publishedAt);

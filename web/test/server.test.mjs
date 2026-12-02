@@ -4,17 +4,14 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import {
   createAppServer,
-  deleteBlogPostById,
   isAuthorizedGitHubUser,
+  normalizeBlogIssue,
   normalizeRelease,
   pickPackRelease,
-  readBlogPosts,
   readGunPackManifest,
   readWebsiteUpdates,
   sortReleasesByDate,
-  upsertBlogPost,
   validateAcceleratorConfig,
-  validateBlogPostInput,
   validateDomesticMirror,
   validateMobileMirror,
   validateQuarkMirror
@@ -455,55 +452,53 @@ test("serves health and local gun pack data", async (t) => {
   assert.equal(blogResponse.status, 200);
   const blogPayload = await blogResponse.json();
   assert.equal(Array.isArray(blogPayload.posts), true);
-  assert.equal(blogPayload.posts.length >= 1, true);
 
   const blogPageResponse = await fetch(`${baseUrl}/blog.html`);
   assert.equal(blogPageResponse.status, 200);
   assert.match(await blogPageResponse.text(), /作者个人博客/);
-
-  const unauthBlogPostResponse = await fetch(`${baseUrl}/api/admin/blog-posts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title: "x", content: "y" })
-  });
-  assert.equal(unauthBlogPostResponse.status, 401);
-
-  const unauthBlogDeleteResponse = await fetch(`${baseUrl}/api/admin/blog-posts/delete`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: "post-20261203-welcome" })
-  });
-  assert.equal(unauthBlogDeleteResponse.status, 401);
 });
 
-test("validates, creates, updates, and deletes owner-only blog posts", async () => {
-  const initialPosts = await readBlogPosts();
-  assert.equal(initialPosts.length >= 1, true);
+test("normalizes owner-only GitHub Issues for author blog", () => {
+  const ownerIssue = normalizeBlogIssue({
+    number: 1,
+    state: "open",
+    title: "开发随笔",
+    html_url: "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/issues/1",
+    created_at: "2026-12-03T00:00:00Z",
+    updated_at: "2026-12-03T00:10:00Z",
+    user: { id: 317516594, login: "Skydeps1459" },
+    labels: [{ name: "blog" }, { name: "开发手记" }],
+    body: "## 中文正文\n\n第一段\n---en---\n## English Body\n\nFirst paragraph"
+  });
+  assert.equal(ownerIssue.id, "issue-1");
+  assert.equal(ownerIssue.number, 1);
+  assert.deepEqual(ownerIssue.tags, ["开发手记"]);
+  assert.match(ownerIssue.content, /中文正文/);
+  assert.match(ownerIssue.contentEn, /English Body/);
 
-  assert.throws(() => validateBlogPostInput({ title: "", content: "body" }), /标题/);
-  assert.throws(() => validateBlogPostInput({ title: "title", content: "" }), /正文/);
-  assert.throws(() => validateBlogPostInput({ id: "../bad", title: "t", content: "c" }), /ID/);
+  // Non-owner issues are rejected even if labeled blog
+  assert.equal(normalizeBlogIssue({
+    number: 2,
+    state: "open",
+    title: "Unauthorized",
+    user: { id: 999999, login: "other-user" },
+    labels: [{ name: "blog" }],
+    body: "test"
+  }), null);
 
-  const created = upsertBlogPost(initialPosts, {
-    title: "测试随笔",
-    titleEn: "Test Post",
-    tags: "开发, 测试",
-    content: "## 测试正文\n\n第一段"
-  }, "2026-12-03T01:00:00Z", "Skydeps1459");
-  assert.equal(created.created, true);
-  assert.equal(created.post.author, "Skydeps1459");
-  assert.deepEqual(created.post.tags, ["开发", "测试"]);
-
-  const updated = upsertBlogPost(created.posts, {
-    id: created.post.id,
-    title: "测试随笔（已修改）",
-    content: "更新后的正文"
-  }, "2026-12-03T02:00:00Z", "Skydeps1459");
-  assert.equal(updated.created, false);
-  assert.equal(updated.post.publishedAt, "2026-12-03T01:00:00Z");
-  assert.equal(updated.post.updatedAt, "2026-12-03T02:00:00Z");
-
-  const afterDelete = deleteBlogPostById(updated.posts, created.post.id);
-  assert.equal(afterDelete.some((item) => item.id === created.post.id), false);
+  // Pull requests and closed issues are rejected
+  assert.equal(normalizeBlogIssue({
+    number: 3,
+    state: "open",
+    pull_request: { url: "https://example.com" },
+    user: { id: 317516594, login: "Skydeps1459" },
+    body: "pr"
+  }), null);
+  assert.equal(normalizeBlogIssue({
+    number: 4,
+    state: "closed",
+    user: { id: 317516594, login: "Skydeps1459" },
+    body: "closed"
+  }), null);
 });
 
