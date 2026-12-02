@@ -178,3 +178,50 @@ select:focus {
   line-height: 1.7;
 }
 
+
+.button-secondary {
+  margin-top: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.button-danger {
+  background: #ff6b6b;
+  color: #090b0a;
+}
+
+.blog-admin-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.blog-admin-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: #0b0f0c;
+}
+
+.blog-admin-info {
+  display: grid;
+  gap: 4px;
+}
+
+.blog-admin-info small {
+  color: var(--muted);
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
+
+.blog-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

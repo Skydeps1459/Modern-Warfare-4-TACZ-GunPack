@@ -245,6 +245,7 @@ export async function buildStaticSite() {
     "utf8"
   );
   await cp(join(webDir, "website-updates.json"), join(distDir, "api", "website-updates.json"));
+  await cp(join(webDir, "blog-posts.json"), join(distDir, "api", "blog-posts.json"));
   await cp(join(webDir, "domestic-mirror.json"), join(distDir, "api", "domestic-mirror.json"));
   await cp(join(webDir, "mobile-mirror.json"), join(distDir, "api", "mobile-mirror.json"));
   await cp(join(webDir, "quark-mirror.json"), join(distDir, "api", "quark-mirror.json"));

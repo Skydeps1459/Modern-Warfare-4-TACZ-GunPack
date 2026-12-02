@@ -4,13 +4,17 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import {
   createAppServer,
+  deleteBlogPostById,
   isAuthorizedGitHubUser,
   normalizeRelease,
   pickPackRelease,
+  readBlogPosts,
   readGunPackManifest,
   readWebsiteUpdates,
   sortReleasesByDate,
+  upsertBlogPost,
   validateAcceleratorConfig,
+  validateBlogPostInput,
   validateDomesticMirror,
   validateMobileMirror,
   validateQuarkMirror
@@ -446,5 +450,60 @@ test("serves health and local gun pack data", async (t) => {
 
   const adminSessionResponse = await fetch(`${baseUrl}/api/admin/session`);
   assert.equal(adminSessionResponse.status, 503);
+
+  const blogResponse = await fetch(`${baseUrl}/api/blog-posts`);
+  assert.equal(blogResponse.status, 200);
+  const blogPayload = await blogResponse.json();
+  assert.equal(Array.isArray(blogPayload.posts), true);
+  assert.equal(blogPayload.posts.length >= 1, true);
+
+  const blogPageResponse = await fetch(`${baseUrl}/blog.html`);
+  assert.equal(blogPageResponse.status, 200);
+  assert.match(await blogPageResponse.text(), /作者个人博客/);
+
+  const unauthBlogPostResponse = await fetch(`${baseUrl}/api/admin/blog-posts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "x", content: "y" })
+  });
+  assert.equal(unauthBlogPostResponse.status, 401);
+
+  const unauthBlogDeleteResponse = await fetch(`${baseUrl}/api/admin/blog-posts/delete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: "post-20261203-welcome" })
+  });
+  assert.equal(unauthBlogDeleteResponse.status, 401);
+});
+
+test("validates, creates, updates, and deletes owner-only blog posts", async () => {
+  const initialPosts = await readBlogPosts();
+  assert.equal(initialPosts.length >= 1, true);
+
+  assert.throws(() => validateBlogPostInput({ title: "", content: "body" }), /标题/);
+  assert.throws(() => validateBlogPostInput({ title: "title", content: "" }), /正文/);
+  assert.throws(() => validateBlogPostInput({ id: "../bad", title: "t", content: "c" }), /ID/);
+
+  const created = upsertBlogPost(initialPosts, {
+    title: "测试随笔",
+    titleEn: "Test Post",
+    tags: "开发, 测试",
+    content: "## 测试正文\n\n第一段"
+  }, "2026-12-03T01:00:00Z", "Skydeps1459");
+  assert.equal(created.created, true);
+  assert.equal(created.post.author, "Skydeps1459");
+  assert.deepEqual(created.post.tags, ["开发", "测试"]);
+
+  const updated = upsertBlogPost(created.posts, {
+    id: created.post.id,
+    title: "测试随笔（已修改）",
+    content: "更新后的正文"
+  }, "2026-12-03T02:00:00Z", "Skydeps1459");
+  assert.equal(updated.created, false);
+  assert.equal(updated.post.publishedAt, "2026-12-03T01:00:00Z");
+  assert.equal(updated.post.updatedAt, "2026-12-03T02:00:00Z");
+
+  const afterDelete = deleteBlogPostById(updated.posts, created.post.id);
+  assert.equal(afterDelete.some((item) => item.id === created.post.id), false);
 });
 

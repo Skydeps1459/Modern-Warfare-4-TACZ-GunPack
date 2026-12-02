@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ const serverDir = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(serverDir, "..");
 const publicDir = join(serverDir, "public");
 const websiteUpdatesPath = join(serverDir, "website-updates.json");
+const blogPostsPath = join(serverDir, "blog-posts.json");
 const domesticMirrorPath = join(serverDir, "domestic-mirror.json");
 const mobileMirrorPath = join(serverDir, "mobile-mirror.json");
 const quarkMirrorPath = join(serverDir, "quark-mirror.json");
@@ -56,6 +57,7 @@ const staticFiles = new Map([
   ["/", { file: "index.html", type: "text/html; charset=utf-8" }],
   ["/index.html", { file: "index.html", type: "text/html; charset=utf-8" }],
   ["/changelog.html", { file: "changelog.html", type: "text/html; charset=utf-8" }],
+  ["/blog.html", { file: "blog.html", type: "text/html; charset=utf-8" }],
   ["/website-updates.html", { file: "website-updates.html", type: "text/html; charset=utf-8" }],
   ["/website-update.html", { file: "website-update.html", type: "text/html; charset=utf-8" }],
   ["/lanzou-notice.html", { file: "lanzou-notice.html", type: "text/html; charset=utf-8" }],
@@ -63,11 +65,16 @@ const staticFiles = new Map([
   ["/en/", { file: "en/index.html", type: "text/html; charset=utf-8" }],
   ["/en/index.html", { file: "en/index.html", type: "text/html; charset=utf-8" }],
   ["/en/changelog.html", { file: "en/changelog.html", type: "text/html; charset=utf-8" }],
+  ["/en/blog.html", { file: "en/blog.html", type: "text/html; charset=utf-8" }],
   ["/en/website-updates.html", { file: "en/website-updates.html", type: "text/html; charset=utf-8" }],
   ["/en/lanzou-notice.html", { file: "en/lanzou-notice.html", type: "text/html; charset=utf-8" }],
   ["/styles.css", { file: "styles.css", type: "text/css; charset=utf-8" }],
   ["/app.js", { file: "app.js", type: "text/javascript; charset=utf-8" }],
   ["/changelog.js", { file: "changelog.js", type: "text/javascript; charset=utf-8" }],
+  ["/blog.js", { file: "blog.js", type: "text/javascript; charset=utf-8" }],
+  ["/blog-data.js", { file: "blog-data.js", type: "text/javascript; charset=utf-8" }],
+  ["/quicknav.js", { file: "quicknav.js", type: "text/javascript; charset=utf-8" }],
+  ["/release-translations-en.js", { file: "release-translations-en.js", type: "text/javascript; charset=utf-8" }],
   ["/website-updates.js", { file: "website-updates.js", type: "text/javascript; charset=utf-8" }],
   ["/website-update.js", { file: "website-update.js", type: "text/javascript; charset=utf-8" }],
   ["/website-update-redirect.js", { file: "website-update-redirect.js", type: "text/javascript; charset=utf-8" }],
@@ -448,6 +455,102 @@ export async function readWebsiteUpdates() {
   });
 }
 
+export async function readBlogPosts() {
+  const payload = await readJson(blogPostsPath).catch(() => ({ posts: [] }));
+  const posts = Array.isArray(payload?.posts) ? payload.posts : [];
+  return [...posts].sort((left, right) => {
+    const leftTime = new Date(left.publishedAt || 0).getTime();
+    const rightTime = new Date(right.publishedAt || 0).getTime();
+    return rightTime - leftTime;
+  });
+}
+
+function normalizeBlogTags(raw) {
+  const list = Array.isArray(raw)
+    ? raw
+    : String(raw || "").split(/[,，]/);
+  return list
+    .map((item) => String(item || "").trim())
+    .filter(Boolean)
+    .slice(0, 6)
+    .map((item) => item.slice(0, 24));
+}
+
+export function validateBlogPostInput(input) {
+  const id = String(input?.id || "").trim();
+  if (id && !/^[a-z0-9._-]{3,80}$/i.test(id)) {
+    throw new Error("文章 ID 仅支持 3-80 位字母、数字、点、下划线或连字符。");
+  }
+  const title = String(input?.title || "").trim();
+  if (!title || title.length > 120) {
+    throw new Error("文章标题（中文）必须为 1-120 个字符。");
+  }
+  const titleEn = String(input?.titleEn || "").trim().slice(0, 160);
+  const summary = String(input?.summary || "").trim().slice(0, 300);
+  const summaryEn = String(input?.summaryEn || "").trim().slice(0, 400);
+  const content = String(input?.content || "").trim();
+  if (!content || content.length > 40_000) {
+    throw new Error("文章正文（中文）不能为空且不能超过 40000 个字符。");
+  }
+  const contentEn = String(input?.contentEn || "").trim().slice(0, 40_000);
+  const tags = normalizeBlogTags(input?.tags);
+  const tagsEn = normalizeBlogTags(input?.tagsEn);
+  return {
+    id,
+    title,
+    titleEn,
+    summary,
+    summaryEn,
+    content,
+    contentEn,
+    tags,
+    tagsEn
+  };
+}
+
+export function upsertBlogPost(posts, input, nowIso = new Date().toISOString(), author = ADMIN_GITHUB_LOGIN) {
+  const clean = validateBlogPostInput(input);
+  const existingIndex = clean.id
+    ? posts.findIndex((item) => item.id === clean.id)
+    : -1;
+  const generatedId = clean.id
+    || `post-${nowIso.slice(0, 10).replace(/-/g, "")}-${randomBytes(3).toString("hex")}`;
+  const existing = existingIndex >= 0 ? posts[existingIndex] : null;
+  const nextPost = {
+    id: generatedId,
+    title: clean.title,
+    titleEn: clean.titleEn,
+    author: existing?.author || author,
+    publishedAt: existing?.publishedAt || nowIso,
+    updatedAt: nowIso,
+    tags: clean.tags,
+    tagsEn: clean.tagsEn,
+    summary: clean.summary || clean.content.replace(/[#>*`\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140),
+    summaryEn: clean.summaryEn,
+    content: clean.content,
+    contentEn: clean.contentEn
+  };
+  const nextPosts = existingIndex >= 0
+    ? posts.map((item, idx) => (idx === existingIndex ? nextPost : item))
+    : [nextPost, ...posts];
+  nextPosts.sort((left, right) =>
+    new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
+  );
+  return { post: nextPost, posts: nextPosts, created: existingIndex < 0 };
+}
+
+export function deleteBlogPostById(posts, rawId) {
+  const id = String(rawId || "").trim();
+  if (!id || !/^[a-z0-9._-]{3,80}$/i.test(id)) {
+    throw new Error("请提供有效的文章 ID。");
+  }
+  const nextPosts = posts.filter((item) => item.id !== id);
+  if (nextPosts.length === posts.length) {
+    throw new Error("未找到对应的博客文章。");
+  }
+  return nextPosts;
+}
+
 async function getGunPackManifest() {
   const now = Date.now();
   if (!cache.gunpack || now - cache.gunpackAt > GUNPACK_CACHE_MS) {
@@ -747,6 +850,18 @@ async function writeAcceleratorToGitHub(accessToken, config) {
   );
 }
 
+async function writeBlogPostsToGitHub(accessToken, posts, commitMessage) {
+  const payload = { posts };
+  const commit = await writeMirrorJsonToGitHub(
+    accessToken,
+    "web/blog-posts.json",
+    commitMessage,
+    payload
+  );
+  await writeFile(blogPostsPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  return commit;
+}
+
 async function handleRequest(request, response) {
   applySecurityHeaders(response);
   const method = request.method || "GET";
@@ -756,7 +871,9 @@ async function handleRequest(request, response) {
     && (url.pathname === "/api/admin/domestic-mirror"
       || url.pathname === "/api/admin/mobile-mirror"
       || url.pathname === "/api/admin/quark-mirror"
-      || url.pathname === "/api/admin/accelerator");
+      || url.pathname === "/api/admin/accelerator"
+      || url.pathname === "/api/admin/blog-posts"
+      || url.pathname === "/api/admin/blog-posts/delete");
   if (!["GET", "HEAD"].includes(method) && !adminPost) {
     sendJson(response, 405, { error: "Method not allowed" });
     return;
@@ -867,7 +984,8 @@ async function handleRequest(request, response) {
         url: "",
         password: ""
       })),
-      accelerator: await readAcceleratorConfig()
+      accelerator: await readAcceleratorConfig(),
+      blogPosts: await readBlogPosts()
     });
     return;
   }
@@ -885,7 +1003,30 @@ async function handleRequest(request, response) {
 
     try {
       const body = JSON.parse(await readRequestBody(request));
-      if (url.pathname === "/api/admin/accelerator") {
+      if (url.pathname === "/api/admin/blog-posts") {
+        const currentPosts = await readBlogPosts();
+        const { post, posts, created } = upsertBlogPost(
+          currentPosts,
+          body,
+          new Date().toISOString(),
+          adminSession.user?.login || ADMIN_GITHUB_LOGIN
+        );
+        const commit = await writeBlogPostsToGitHub(
+          adminSession.accessToken,
+          posts,
+          `${created ? "Create" : "Update"} author blog post ${post.id}`
+        );
+        sendJson(response, 200, { ok: true, post, posts, commit });
+      } else if (url.pathname === "/api/admin/blog-posts/delete") {
+        const currentPosts = await readBlogPosts();
+        const posts = deleteBlogPostById(currentPosts, body?.id);
+        const commit = await writeBlogPostsToGitHub(
+          adminSession.accessToken,
+          posts,
+          `Delete author blog post ${String(body?.id || "").trim()}`
+        );
+        sendJson(response, 200, { ok: true, posts, commit });
+      } else if (url.pathname === "/api/admin/accelerator") {
         const config = validateAcceleratorConfig(body);
         const commit = await writeAcceleratorToGitHub(adminSession.accessToken, config);
         sendJson(response, 200, { ok: true, accelerator: config, commit });
@@ -970,6 +1111,13 @@ async function handleRequest(request, response) {
   if (url.pathname === "/api/website-updates") {
     sendJson(response, 200, {
       updates: await readWebsiteUpdates()
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/blog-posts") {
+    sendJson(response, 200, {
+      posts: await readBlogPosts()
     });
     return;
   }

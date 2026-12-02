@@ -21,8 +21,89 @@ const quarkSaveStatus = document.querySelector("#quark-save-status");
 const acceleratorForm = document.querySelector("#accelerator-form");
 const acceleratorEnabledInput = document.querySelector("#accelerator-enabled");
 const acceleratorSaveStatus = document.querySelector("#accelerator-save-status");
+const blogPanel = document.querySelector("#blog-panel");
+const blogList = document.querySelector("#blog-list");
+const blogForm = document.querySelector("#blog-form");
+const blogIdInput = document.querySelector("#blog-id");
+const blogModeLabel = document.querySelector("#blog-mode-label");
+const blogTitleInput = document.querySelector("#blog-title");
+const blogTitleEnInput = document.querySelector("#blog-title-en");
+const blogTagsInput = document.querySelector("#blog-tags");
+const blogTagsEnInput = document.querySelector("#blog-tags-en");
+const blogSummaryInput = document.querySelector("#blog-summary");
+const blogSummaryEnInput = document.querySelector("#blog-summary-en");
+const blogContentInput = document.querySelector("#blog-content");
+const blogContentEnInput = document.querySelector("#blog-content-en");
+const blogNewBtn = document.querySelector("#blog-new-btn");
+const blogDeleteBtn = document.querySelector("#blog-delete-btn");
+const blogSaveStatus = document.querySelector("#blog-save-status");
 
 let csrfToken = "";
+let blogPosts = [];
+
+function resetBlogEditor() {
+  blogIdInput.value = "";
+  blogModeLabel.textContent = "当前模式：新建文章";
+  blogTitleInput.value = "";
+  blogTitleEnInput.value = "";
+  blogTagsInput.value = "";
+  blogTagsEnInput.value = "";
+  blogSummaryInput.value = "";
+  blogSummaryEnInput.value = "";
+  blogContentInput.value = "";
+  blogContentEnInput.value = "";
+  blogDeleteBtn.classList.add("hidden");
+  blogSaveStatus.textContent = "";
+  blogSaveStatus.className = "";
+}
+
+function loadPostIntoEditor(post) {
+  blogIdInput.value = post.id || "";
+  blogModeLabel.textContent = `当前模式：编辑文章（${post.id}）`;
+  blogTitleInput.value = post.title || "";
+  blogTitleEnInput.value = post.titleEn || "";
+  blogTagsInput.value = Array.isArray(post.tags) ? post.tags.join(", ") : "";
+  blogTagsEnInput.value = Array.isArray(post.tagsEn) ? post.tagsEn.join(", ") : "";
+  blogSummaryInput.value = post.summary || "";
+  blogSummaryEnInput.value = post.summaryEn || "";
+  blogContentInput.value = post.content || "";
+  blogContentEnInput.value = post.contentEn || "";
+  blogDeleteBtn.classList.remove("hidden");
+  blogSaveStatus.textContent = "";
+  blogSaveStatus.className = "";
+}
+
+function renderBlogAdminList() {
+  blogList.replaceChildren();
+  if (!Array.isArray(blogPosts) || blogPosts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "form-hint";
+    empty.textContent = "暂无已发布的博客文章。";
+    blogList.append(empty);
+    return;
+  }
+
+  for (const post of blogPosts) {
+    const row = document.createElement("div");
+    row.className = "blog-admin-item";
+    const info = document.createElement("div");
+    info.className = "blog-admin-info";
+    const title = document.createElement("strong");
+    title.textContent = post.title;
+    const meta = document.createElement("small");
+    meta.textContent = `${post.id} · ${String(post.publishedAt || "").slice(0, 10)}`;
+    info.append(title, meta);
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "button-secondary";
+    editBtn.textContent = "编辑";
+    editBtn.addEventListener("click", () => loadPostIntoEditor(post));
+
+    row.append(info, editBtn);
+    blogList.append(row);
+  }
+}
 
 function syncClosedState() {
   const closed = closedInput.checked;
@@ -79,6 +160,10 @@ async function loadSession() {
   quarkForm.classList.remove("hidden");
   acceleratorEnabledInput.checked = payload.accelerator?.enabled === true;
   acceleratorForm.classList.remove("hidden");
+  blogPosts = Array.isArray(payload.blogPosts) ? payload.blogPosts : [];
+  renderBlogAdminList();
+  resetBlogEditor();
+  blogPanel.classList.remove("hidden");
 }
 
 closedInput.addEventListener("change", syncClosedState);
@@ -214,6 +299,77 @@ acceleratorForm.addEventListener("submit", async (event) => {
     ? "已打开加速下载，GitHub Pages 将自动更新。"
     : "已关闭加速下载（保留 GitHub 原链），GitHub Pages 将自动更新。";
   acceleratorSaveStatus.className = "success";
+});
+
+blogNewBtn.addEventListener("click", resetBlogEditor);
+
+blogForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  blogSaveStatus.textContent = "正在提交博客文章到 GitHub…";
+  blogSaveStatus.className = "";
+
+  const body = {
+    id: blogIdInput.value.trim(),
+    title: blogTitleInput.value.trim(),
+    titleEn: blogTitleEnInput.value.trim(),
+    tags: blogTagsInput.value.trim(),
+    tagsEn: blogTagsEnInput.value.trim(),
+    summary: blogSummaryInput.value.trim(),
+    summaryEn: blogSummaryEnInput.value.trim(),
+    content: blogContentInput.value.trim(),
+    contentEn: blogContentEnInput.value.trim()
+  };
+
+  const response = await fetch("/api/admin/blog-posts", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken
+    },
+    body: JSON.stringify(body)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    blogSaveStatus.textContent = payload.error || `保存失败（HTTP ${response.status}）`;
+    blogSaveStatus.className = "error";
+    return;
+  }
+
+  blogPosts = Array.isArray(payload.posts) ? payload.posts : blogPosts;
+  renderBlogAdminList();
+  if (payload.post) loadPostIntoEditor(payload.post);
+  blogSaveStatus.textContent = "博客文章已保存并提交到 GitHub，GitHub Pages 将自动更新。";
+  blogSaveStatus.className = "success";
+});
+
+blogDeleteBtn.addEventListener("click", async () => {
+  const id = blogIdInput.value.trim();
+  if (!id) return;
+  blogSaveStatus.textContent = "正在删除文章…";
+  blogSaveStatus.className = "";
+
+  const response = await fetch("/api/admin/blog-posts/delete", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken
+    },
+    body: JSON.stringify({ id })
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    blogSaveStatus.textContent = payload.error || `删除失败（HTTP ${response.status}）`;
+    blogSaveStatus.className = "error";
+    return;
+  }
+
+  blogPosts = Array.isArray(payload.posts) ? payload.posts : [];
+  renderBlogAdminList();
+  resetBlogEditor();
+  blogSaveStatus.textContent = "博客文章已删除并同步到 GitHub。";
+  blogSaveStatus.className = "success";
 });
 
 loadSession().catch((error) => {

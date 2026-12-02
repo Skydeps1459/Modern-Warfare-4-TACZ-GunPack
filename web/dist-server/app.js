@@ -9,6 +9,10 @@ import {
   loadWebsiteUpdates
 } from "./website-update-data.js?v=20261101-2";
 import {
+  createHomeBlogCard,
+  loadBlogPosts
+} from "./blog-data.js?v=20261203-1";
+import {
   accelerateDownloadUrl,
   loadAcceleratorSwitch,
   loadDownloadConfig,
@@ -39,6 +43,7 @@ const elements = {
   downloadQuark: document.querySelector("#download-quark"),
   recentReleases: document.querySelector("#recent-releases"),
   homepageWebsiteUpdates: document.querySelector("#homepage-website-updates"),
+  homepageBlogPosts: document.querySelector("#homepage-blog-posts"),
   repoLinks: [
     document.querySelector("#repo-nav-link"),
     document.querySelector("#repo-panel-link")
@@ -398,6 +403,38 @@ async function loadHomepageWebsiteUpdates() {
   }
 }
 
+async function loadHomepageBlogPosts() {
+  if (!elements.homepageBlogPosts) return;
+  try {
+    const posts = await loadBlogPosts(siteBaseUrl());
+    elements.homepageBlogPosts.replaceChildren();
+    if (posts.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "loading-panel";
+      empty.textContent = uiText(
+        "作者暂未发布博客文章。",
+        "No blog posts have been published yet."
+      );
+      elements.homepageBlogPosts.append(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    posts.slice(0, 3).forEach((post) => fragment.append(createHomeBlogCard(post)));
+    elements.homepageBlogPosts.append(fragment);
+  } catch (error) {
+    console.error(error);
+    elements.homepageBlogPosts.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "loading-panel";
+    empty.textContent = uiText(
+      "作者博客暂时无法载入。",
+      "Author blog posts could not be loaded."
+    );
+    elements.homepageBlogPosts.append(empty);
+  }
+}
+
 let refreshInFlight = false;
 let lastRefreshAt = 0;
 
@@ -409,6 +446,7 @@ async function refreshPublicData() {
       loadStatus(),
       loadRecentReleases(),
       loadHomepageWebsiteUpdates(),
+      loadHomepageBlogPosts(),
       refreshDownloadAccelerator(),
       loadAcceleratorSwitchState(),
       loadQuarkMirrorLink()
