@@ -1,0 +1,75 @@
+name: Restrict Issues to Owner and Collaborators
+
+on:
+  issues:
+    types: [opened, reopened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  restrict-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce owner/collaborator-only issue creation and editing
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const actor = context.payload.sender?.login;
+            if (!issue || !actor) return;
+
+            let isAllowed = actor.toLowerCase() === owner.toLowerCase();
+            if (!isAllowed) {
+              try {
+                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner,
+                  repo,
+                  username: actor
+                });
+                isAllowed = ["admin", "maintain", "write"].includes(data.permission);
+              } catch {
+                isAllowed = false;
+              }
+            }
+
+            if (isAllowed) {
+              core.info(`Allowed actor @${actor} (${context.payload.action}) on issue #${issue.number}.`);
+              return;
+            }
+
+            core.info(`Restricting issue #${issue.number} (${context.payload.action}) by non-collaborator @${actor}.`);
+
+            if (context.payload.action === "opened" || context.payload.action === "reopened") {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issue.number,
+                body: [
+                  `@${actor} 本仓库已关闭非仓库所有者和协作者创建或编辑 Issue 的功能，仅允许在已有的 Issue 下留言回复。`,
+                  "",
+                  "This repository restricts creating or editing issues to the repository owner and collaborators. Please reply under existing issues instead."
+                ].join("\n")
+              });
+            }
+
+            if (issue.state === "open") {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issue.number,
+                state: "closed",
+                state_reason: "not_planned",
+                labels: []
+              });
+            }
+
+            if (!issue.locked) {
+              await github.rest.issues.lock({
+                owner,
+                repo,
+                issue_number: issue.number,
+                lock_reason: "off-topic"
+              });
+            }
