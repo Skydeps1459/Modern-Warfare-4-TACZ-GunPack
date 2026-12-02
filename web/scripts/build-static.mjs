@@ -58,6 +58,61 @@ export async function fetchStaticBlogPosts({
   };
   if (token) headers.Authorization = `Bearer ${token}`;
 
+  if (token) {
+    try {
+      const graphqlResponse = await fetch("https://api.github.com/graphql", {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query: `query($owner: String!, $repo: String!) {
+            repository(owner: $owner, name: $repo) {
+              issues(states: [OPEN], labels: ["blog"], first: 30, orderBy: {field: CREATED_AT, direction: DESC}) {
+                nodes {
+                  number
+                  state
+                  title
+                  url
+                  createdAt
+                  updatedAt
+                  body
+                  author { login }
+                  labels(first: 10) { nodes { name } }
+                }
+              }
+            }
+          }`,
+          variables: { owner, repo }
+        }),
+        signal: AbortSignal.timeout(10_000)
+      });
+      if (graphqlResponse.ok) {
+        const payload = await graphqlResponse.json();
+        const nodes = payload?.data?.repository?.issues?.nodes;
+        if (Array.isArray(nodes) && nodes.length > 0) {
+          const mapped = nodes
+            .map((node) => normalizeBlogIssue({
+              number: node.number,
+              state: String(node.state || "OPEN").toLowerCase(),
+              title: node.title,
+              html_url: node.url,
+              created_at: node.createdAt,
+              updated_at: node.updatedAt,
+              body: node.body,
+              user: { login: node.author?.login || "" },
+              labels: (node.labels?.nodes || []).map((l) => ({ name: l.name }))
+            }))
+            .filter(Boolean);
+          if (mapped.length > 0) return sortReleasesByDate(mapped);
+        }
+      }
+    } catch (error) {
+      console.warn(`Could not fetch blog issues via GraphQL: ${error.message}`);
+    }
+  }
+
   try {
     const response = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=open&labels=blog&creator=${encodeURIComponent(owner)}&per_page=30`,

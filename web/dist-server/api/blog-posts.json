@@ -1,3 +1,32 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "id": "issue-2",
+      "number": 2,
+      "title": "基岩版授权移植的相关说明",
+      "url": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/issues/2",
+      "author": "Skydeps1459",
+      "publishedAt": "2026-12-02T16:21:03Z",
+      "updatedAt": "2026-12-02T16:25:17Z",
+      "tags": [],
+      "summary": "由于海外社区盗包现象猖獗，本枪包已对正式版启用加密 需要想移植枪包的，可以私底下联系我 作者联系方式： QQ:1609719931 本枪包遵循GPL 3.0与 CC BY NC ND 4.0 开源协议 基岩版移植也必须遵循相关协议，违反则单方面收回授权 由于会导致作者侧工作量增加，对原资产内容提兼容基岩版的要求一概不接",
+      "summaryEn": "",
+      "content": "由于海外社区盗包现象猖獗，本枪包已对正式版启用加密\n需要想移植枪包的，可以私底下联系我\n作者联系方式：\nQQ:1609719931\n本枪包遵循GPL-3.0与 CC BY-NC-ND 4.0 开源协议\n基岩版移植也必须遵循相关协议，违反则单方面收回授权\n由于会导致作者侧工作量增加，对原资产内容提兼容基岩版的要求一概不接受\n如果说动画侧真的有问题再提，我会视情况决定要不要修\n本枪包只针对TACZ Java进行开发\n\n如果提要求挨训的，想想自己的原因",
+      "contentEn": ""
+    },
+    {
+      "id": "issue-1",
+      "number": 1,
+      "title": "Modern Warfare 4 作者博客上线",
+      "url": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/issues/1",
+      "author": "Skydeps1459",
+      "publishedAt": "2026-12-02T16:16:13Z",
+      "updatedAt": "2026-12-02T16:16:13Z",
+      "tags": [],
+      "summary": "这个板块直接同步自仓库的 GitHub Issues （仅展示仓库所有者 \\Skydeps1459\\ 创建并带有 \\\blog\\ 标签的 Issue），用于记录 Modern Warfare 4 TACZ GunPack 的开发日常、枪械手感调校、动画与音效制作心得，以及后续版本规划。 只有仓库所有者（\\Skydeps1",
+      "summaryEn": "",
+      "content": "## 欢迎来到作者博客\n\n这个板块直接同步自仓库的 **GitHub Issues**（仅展示仓库所有者 \\Skydeps1459\\ 创建并带有 \\\blog\\ 标签的 Issue），用于记录 **Modern Warfare 4 TACZ GunPack** 的开发日常、枪械手感调校、动画与音效制作心得，以及后续版本规划。\n\n- 只有仓库所有者（\\Skydeps1459\\）发布的 \\\blog\\ Issue 会显示在官网中，其他用户提交的 Issue 不会混入博客列表。\n- 在 GitHub Issues 中直接新建、编辑或关闭带有 \\\blog\\ 标签的 Issue，即可实时管理博客文章。",
+      "contentEn": ""
+    }
+  ]
 }

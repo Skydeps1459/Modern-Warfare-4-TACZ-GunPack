@@ -117,9 +117,11 @@ export async function loadBlogPosts(baseUrl = siteBaseUrl()) {
       const rawItems = Array.isArray(payload) ? payload : payload?.posts;
       if (Array.isArray(rawItems)) {
         const posts = rawItems.map(normalizeBlogIssue).filter(Boolean);
-        return posts.sort((left, right) =>
-          new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
-        );
+        if (posts.length > 0) {
+          return posts.sort((left, right) =>
+            new Date(right.publishedAt || 0).getTime() - new Date(left.publishedAt || 0).getTime()
+          );
+        }
       }
     } catch (error) {
       console.info(`Blog source unavailable: ${source.url}`, error.message);
