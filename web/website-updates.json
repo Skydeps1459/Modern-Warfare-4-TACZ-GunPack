@@ -1,6 +1,18 @@
 {
   "updates": [
     {
+      "id": "website-v1.0.75",
+      "title": "枪包热修复更新至 1.15.6-Hotfix",
+      "publishedAt": "2026-12-03T03:57:00Z",
+      "summary": "官网同步 1.15.6-Hotfix：为 RPK 默认装备原厂战术枪托配件，并将 AK-74M 开镜缩放倍率（iron_zoom）下调至 1.5。",
+      "changes": [
+        "RPK 新增 builtin_attachments.stock，默认装备原厂战术枪托（tacz:oem_stock_tactical）。",
+        "AK-74M 开镜缩放倍率由 2.0 调整为 1.5；中英文 README 与全站下载/更新日志同步切换至 v1.15.6-Hotfix。"
+      ],
+      "bugFixes": [],
+      "releaseUrl": "https://github.com/Skydeps1459/Modern-Warfare-4-TACZ-GunPack/releases/tag/v1.15.6-Hotfix"
+    },
+    {
       "id": "website-v1.0.74",
       "title": "枪包更新至 1.15.5-Release",
       "publishedAt": "2026-12-01T17:08:30Z",
