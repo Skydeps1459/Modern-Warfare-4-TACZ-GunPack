@@ -157,6 +157,16 @@
     "stock",
     "muzzle"
   ],
+  "builtin_attachments": {
+    "stock": {
+      "attachments": [
+        "tacz:oem_stock_light",
+        "tacz:oem_stock_tactical",
+        "tacz:oem_stock_heavy"
+      ],
+      "default_attached": "tacz:oem_stock_tactical"
+    }
+  },
   "exclusive_attachments": {},
   "can_crawl": false,
   "can_slide": false,

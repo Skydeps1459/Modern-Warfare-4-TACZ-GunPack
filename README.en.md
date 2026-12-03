@@ -7,7 +7,7 @@
 [![Gun pack: GPL--3.0 & CC BY--NC--ND 4.0](https://img.shields.io/badge/gun%20pack-GPL--3.0%20%26%20CC%20BY--NC--ND%204.0-orange)](./GUNPACK-LICENSE.md)
 
 Modern Warfare 4 is a TACZ gun pack for Minecraft Forge 1.20.1 and NeoForge
-1.21.1 with the namespace `mw4`. The current release is **1.15.5-Release**,
+1.21.1 with the namespace `mw4`. The current release is **1.15.6-Hotfix**,
 containing 19 guns, ammunition, attachments, reload state machines, and a
 repository-linked website.
 

@@ -1,11 +1,11 @@
 {
-  "version": "1.15.5-Release",
+  "version": "1.15.6-Hotfix",
   "name": "Modern Warfare 4",
   "desc": "pack.mw4.scar_h_pack.desc",
   "license": "GPL-3.0 & CC BY-NC-ND 4.0",
   "authors": [
     "MoreFun"
   ],
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "url": "https://tacwiki.mcma.club/zh/"
 }
