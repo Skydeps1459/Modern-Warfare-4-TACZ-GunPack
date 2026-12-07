@@ -54,18 +54,23 @@ function createCursorElement(agent) {
   const badge = document.createElement("span");
   badge.className = "swarm-badge";
   badge.textContent = agent.name;
+  badge.style.backgroundColor = agent.color;
+  badge.style.color = "#090b0a";
 
   el.append(svg, badge);
   return el;
 }
 
-function collectTargets() {
+function collectVisibleTargets() {
   const seen = new Set();
   const list = [];
+  const vh = window.innerHeight || 800;
   for (const node of document.querySelectorAll(TARGET_SELECTOR)) {
     if (seen.has(node)) continue;
     const rect = node.getBoundingClientRect();
     if (rect.width < 8 || rect.height < 8) continue;
+    // Only animate elements currently visible (or just below the fold)
+    if (rect.bottom < -20 || rect.top > vh + 160) continue;
     seen.add(node);
     list.push(node);
   }
@@ -87,10 +92,9 @@ function setReplayButtonState(playing) {
 function stopSwarmIntro() {
   if (!activeRun) return;
   activeRun.cancelled = true;
-  if (activeRun.rafId) cancelAnimationFrame(activeRun.rafId);
+  if (activeRun.safetyTimer) clearTimeout(activeRun.safetyTimer);
   for (const el of activeRun.targets) {
-    el.classList.remove("swarm-hidden", "swarm-building", "swarm-built");
-    el.style.removeProperty("--swarm-delay");
+    el.classList.remove("swarm-hidden", "swarm-built");
   }
   activeRun.layer?.remove();
   activeRun = null;
@@ -106,15 +110,15 @@ function sleep(ms, run) {
 async function animateCursorBuild(cursorState, target, layer, run) {
   if (run.cancelled) return;
   const rect = target.getBoundingClientRect();
-  const startX = rect.left + Math.min(18, rect.width * 0.15);
-  const startY = rect.top + Math.min(14, rect.height * 0.2);
-  const endX = rect.right - Math.min(14, rect.width * 0.1);
-  const endY = rect.bottom - Math.min(10, rect.height * 0.15);
+  const startX = Math.max(8, rect.left + Math.min(18, rect.width * 0.15));
+  const startY = Math.max(8, rect.top + Math.min(14, rect.height * 0.2));
+  const endX = Math.min(window.innerWidth - 90, rect.right - Math.min(14, rect.width * 0.1));
+  const endY = Math.min(window.innerHeight - 36, rect.bottom - Math.min(10, rect.height * 0.15));
 
   cursorState.el.style.opacity = "1";
   cursorState.el.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
 
-  if (!(await sleep(140, run))) return;
+  if (!(await sleep(120, run))) return;
 
   const box = document.createElement("div");
   box.className = "swarm-drag-box";
@@ -132,7 +136,7 @@ async function animateCursorBuild(cursorState, target, layer, run) {
     cursorState.el.style.transform = `translate3d(${endX}px, ${endY}px, 0)`;
   });
 
-  if (!(await sleep(230, run))) {
+  if (!(await sleep(220, run))) {
     box.remove();
     return;
   }
@@ -141,7 +145,7 @@ async function animateCursorBuild(cursorState, target, layer, run) {
   target.classList.add("swarm-built");
   box.classList.add("swarm-drag-done");
 
-  await sleep(170, run);
+  await sleep(150, run);
   box.remove();
 }
 
@@ -159,7 +163,7 @@ export async function startSwarmIntro({ markSeen = true } = {}) {
     }
   }
 
-  const targets = collectTargets();
+  const targets = collectVisibleTargets();
   if (targets.length === 0) return;
 
   const layer = document.createElement("div");
@@ -171,10 +175,14 @@ export async function startSwarmIntro({ markSeen = true } = {}) {
     cancelled: false,
     targets,
     layer,
-    rafId: 0
+    safetyTimer: 0
   };
   activeRun = run;
   setReplayButtonState(true);
+
+  run.safetyTimer = setTimeout(() => {
+    stopSwarmIntro();
+  }, 4500);
 
   const viewportH = window.innerHeight || 800;
   for (const el of targets) {
@@ -184,57 +192,27 @@ export async function startSwarmIntro({ markSeen = true } = {}) {
 
   const cursors = AGENTS.map((agent, index) => {
     const el = createCursorElement(agent);
-    const initX = (window.innerWidth * (0.15 + index * 0.14));
-    const initY = Math.min(viewportH * 0.25, 180) + (index % 2) * 32;
+    const initX = window.innerWidth * (0.14 + index * 0.13);
+    const initY = Math.min(viewportH * 0.25, 180) + (index % 2) * 28;
     el.style.transform = `translate3d(${initX}px, ${initY}px, 0)`;
     layer.append(el);
-    return { agent, el, busy: false };
+    return { agent, el };
   });
 
   const queue = [...targets];
 
-  const nextAvailableTarget = () => {
-    const vh = window.innerHeight || 800;
-    const inViewIndex = queue.findIndex((el) => {
-      const r = el.getBoundingClientRect();
-      return r.bottom >= -40 && r.top <= vh + 120;
-    });
-    if (inViewIndex >= 0) {
-      return queue.splice(inViewIndex, 1)[0];
-    }
-    return null;
-  };
-
   const worker = async (cursorState, staggerMs) => {
     if (!(await sleep(staggerMs, run))) return;
     while (!run.cancelled && queue.length > 0) {
-      const target = nextAvailableTarget();
-      if (!target) {
-        if (!(await sleep(160, run))) return;
-        continue;
-      }
+      const target = queue.shift();
+      if (!target) break;
       await animateCursorBuild(cursorState, target, layer, run);
     }
     cursorState.el.style.opacity = "0";
   };
 
-  // Start workers for visible elements; auto-complete off-screen elements after scroll or timeout
-  const finishRemainingTimer = setTimeout(() => {
-    if (!run.cancelled && queue.length > 0) {
-      while (queue.length > 0) {
-        const el = queue.shift();
-        el.classList.remove("swarm-hidden");
-        el.classList.add("swarm-built");
-      }
-    }
-  }, 6500);
-
-  await Promise.all(cursors.map((c, idx) => worker(c, idx * 65)));
-  clearTimeout(finishRemainingTimer);
-
-  if (!run.cancelled) {
-    stopSwarmIntro();
-  }
+  await Promise.all(cursors.map((c, idx) => worker(c, idx * 55)));
+  stopSwarmIntro();
 }
 
 function initSwarmControls() {
@@ -244,8 +222,8 @@ function initSwarmControls() {
       if (activeRun) {
         stopSwarmIntro();
       } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => startSwarmIntro({ markSeen: true }), 180);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        requestAnimationFrame(() => startSwarmIntro({ markSeen: true }));
       }
     });
   }
@@ -261,10 +239,9 @@ function initSwarmControls() {
   }
 
   if (!alreadySeen) {
-    // Wait briefly so dynamic content (guns, blog, updates) is in the DOM
     setTimeout(() => {
       startSwarmIntro({ markSeen: true });
-    }, 320);
+    }, 280);
   }
 }
 
