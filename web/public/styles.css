@@ -1755,7 +1755,6 @@ html.quicknav-open body {
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
-
 .swarm-replay-btn:hover,
 .swarm-replay-btn:focus-visible {
   background: rgba(199, 243, 107, 0.18);
@@ -1763,7 +1762,6 @@ html.quicknav-open body {
   transform: translateY(-1px);
   outline: none;
 }
-
 .swarm-replay-btn[data-playing="true"] {
   background: #c7f36b;
   color: #090b0a;
@@ -1772,14 +1770,17 @@ html.quicknav-open body {
 
 .swarm-hidden {
   opacity: 0 !important;
-  transform: translateY(10px) scale(0.97) !important;
-  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: blur(6px);
+  clip-path: inset(0 100% 100% 0);
+  pointer-events: none;
 }
-
 .swarm-built {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: swarm-reveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes swarm-reveal {
+  0% { opacity: 0; filter: blur(6px); clip-path: inset(0 100% 100% 0); }
+  55% { opacity: 1; filter: blur(1px); }
+  100% { opacity: 1; filter: none; clip-path: inset(0 0 0 0); }
 }
 
 .swarm-layer {
@@ -1788,7 +1789,9 @@ html.quicknav-open body {
   pointer-events: none;
   z-index: 90;
   overflow: hidden;
+  transition: opacity 0.3s ease;
 }
+.swarm-layer-out { opacity: 0; }
 
 .swarm-cursor {
   position: fixed;
@@ -1799,32 +1802,38 @@ html.quicknav-open body {
   gap: 4px;
   opacity: 0;
   will-change: transform, opacity;
-  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+  transition-property: transform, opacity;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1), ease;
+  transition-duration: 400ms, 260ms;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
-
 .swarm-badge {
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 2px 7px;
   border-radius: 3px;
-  background: var(--swarm-color, #c7f36b);
   color: #090b0a;
   font-family: Consolas, monospace;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 .swarm-drag-box {
   position: fixed;
   border: 1.5px dashed var(--swarm-color, #c7f36b);
-  background: color-mix(in srgb, var(--swarm-color, #c7f36b) 9%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--swarm-color, #c7f36b) 25%, transparent);
-  transition: width 0.38s cubic-bezier(0.16, 1, 0.3, 1), height 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease;
+  background: color-mix(in srgb, var(--swarm-color, #c7f36b) 8%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--swarm-color, #c7f36b) 22%, transparent);
+  transition-property: width, height, opacity, border-color;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  transition-duration: 500ms;
 }
-
 .swarm-drag-done {
   border-style: solid;
   opacity: 0;
+  transition-duration: 400ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swarm-built { animation: none; }
 }
