@@ -73,6 +73,7 @@ const staticFiles = new Map([
   ["/blog.js", { file: "blog.js", type: "text/javascript; charset=utf-8" }],
   ["/blog-data.js", { file: "blog-data.js", type: "text/javascript; charset=utf-8" }],
   ["/quicknav.js", { file: "quicknav.js", type: "text/javascript; charset=utf-8" }],
+  ["/swarm-intro.js", { file: "swarm-intro.js", type: "text/javascript; charset=utf-8" }],
   ["/release-translations-en.js", { file: "release-translations-en.js", type: "text/javascript; charset=utf-8" }],
   ["/website-updates.js", { file: "website-updates.js", type: "text/javascript; charset=utf-8" }],
   ["/website-update.js", { file: "website-update.js", type: "text/javascript; charset=utf-8" }],
