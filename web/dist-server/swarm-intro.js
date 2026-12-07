@@ -7,7 +7,6 @@ const AGENTS = [
   { name: "TACZ-Core", color: "#6be4f3" },
   { name: "MeshLoader", color: "#f3c96b" },
   { name: "ShaderOps", color: "#a5a6ff" },
-  { name: "Ballistics", color: "#ff7b72" },
   { name: "SoundLab", color: "#7ee787" }
 ];
 
@@ -61,16 +60,13 @@ function createCursorElement(agent) {
   return el;
 }
 
-function collectVisibleTargets() {
+function collectAllTargets() {
   const seen = new Set();
   const list = [];
-  const vh = window.innerHeight || 800;
   for (const node of document.querySelectorAll(TARGET_SELECTOR)) {
     if (seen.has(node)) continue;
     const rect = node.getBoundingClientRect();
     if (rect.width < 8 || rect.height < 8) continue;
-    // Only animate elements currently visible (or just below the fold)
-    if (rect.bottom < -20 || rect.top > vh + 160) continue;
     seen.add(node);
     list.push(node);
   }
@@ -92,7 +88,9 @@ function setReplayButtonState(playing) {
 function stopSwarmIntro() {
   if (!activeRun) return;
   activeRun.cancelled = true;
-  if (activeRun.safetyTimer) clearTimeout(activeRun.safetyTimer);
+  if (activeRun.onScroll) {
+    window.removeEventListener("scroll", activeRun.onScroll);
+  }
   for (const el of activeRun.targets) {
     el.classList.remove("swarm-hidden", "swarm-built");
   }
@@ -110,33 +108,33 @@ function sleep(ms, run) {
 async function animateCursorBuild(cursorState, target, layer, run) {
   if (run.cancelled) return;
   const rect = target.getBoundingClientRect();
-  const startX = Math.max(8, rect.left + Math.min(18, rect.width * 0.15));
-  const startY = Math.max(8, rect.top + Math.min(14, rect.height * 0.2));
-  const endX = Math.min(window.innerWidth - 90, rect.right - Math.min(14, rect.width * 0.1));
-  const endY = Math.min(window.innerHeight - 36, rect.bottom - Math.min(10, rect.height * 0.15));
+  const startX = Math.max(8, rect.left + Math.min(20, rect.width * 0.14));
+  const startY = Math.max(8, rect.top + Math.min(16, rect.height * 0.18));
+  const endX = Math.min(window.innerWidth - 96, Math.max(startX + 16, rect.right - Math.min(14, rect.width * 0.1)));
+  const endY = Math.min(window.innerHeight - 36, Math.max(startY + 12, rect.bottom - Math.min(10, rect.height * 0.15)));
 
   cursorState.el.style.opacity = "1";
   cursorState.el.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
 
-  if (!(await sleep(120, run))) return;
+  if (!(await sleep(220, run))) return;
 
   const box = document.createElement("div");
   box.className = "swarm-drag-box";
   box.style.setProperty("--swarm-color", cursorState.agent.color);
-  box.style.left = `${Math.max(4, rect.left - 3)}px`;
-  box.style.top = `${Math.max(4, rect.top - 3)}px`;
-  box.style.width = "12px";
-  box.style.height = "12px";
+  box.style.left = `${Math.max(4, rect.left - 4)}px`;
+  box.style.top = `${Math.max(4, rect.top - 4)}px`;
+  box.style.width = "14px";
+  box.style.height = "14px";
   layer.append(box);
 
   requestAnimationFrame(() => {
     if (run.cancelled) return;
-    box.style.width = `${Math.max(16, rect.width + 6)}px`;
-    box.style.height = `${Math.max(16, rect.height + 6)}px`;
+    box.style.width = `${Math.max(18, rect.width + 8)}px`;
+    box.style.height = `${Math.max(18, rect.height + 8)}px`;
     cursorState.el.style.transform = `translate3d(${endX}px, ${endY}px, 0)`;
   });
 
-  if (!(await sleep(220, run))) {
+  if (!(await sleep(420, run))) {
     box.remove();
     return;
   }
@@ -145,7 +143,7 @@ async function animateCursorBuild(cursorState, target, layer, run) {
   target.classList.add("swarm-built");
   box.classList.add("swarm-drag-done");
 
-  await sleep(150, run);
+  await sleep(260, run);
   box.remove();
 }
 
@@ -163,7 +161,7 @@ export async function startSwarmIntro({ markSeen = true } = {}) {
     }
   }
 
-  const targets = collectVisibleTargets();
+  const targets = collectAllTargets();
   if (targets.length === 0) return;
 
   const layer = document.createElement("div");
@@ -171,47 +169,106 @@ export async function startSwarmIntro({ markSeen = true } = {}) {
   layer.setAttribute("aria-hidden", "true");
   document.body.append(layer);
 
+  const queue = [];
+  const pending = new Set();
+  const vhInitial = window.innerHeight || 800;
+
+  for (const el of targets) {
+    const r = el.getBoundingClientRect();
+    // Elements already scrolled above the current viewport stay visible
+    if (r.bottom < -40) {
+      el.classList.remove("swarm-hidden");
+      el.classList.add("swarm-built");
+    } else {
+      el.classList.remove("swarm-built");
+      el.classList.add("swarm-hidden");
+      pending.add(el);
+      queue.push(el);
+    }
+  }
+
+  if (queue.length === 0) {
+    layer.remove();
+    return;
+  }
+
+  let wakeResolver = null;
+  const wakeWorkers = () => {
+    if (wakeResolver) {
+      const fn = wakeResolver;
+      wakeResolver = null;
+      fn();
+    }
+  };
+
   const run = {
     cancelled: false,
     targets,
     layer,
-    safetyTimer: 0
+    onScroll: wakeWorkers
   };
   activeRun = run;
   setReplayButtonState(true);
-
-  run.safetyTimer = setTimeout(() => {
-    stopSwarmIntro();
-  }, 4500);
-
-  const viewportH = window.innerHeight || 800;
-  for (const el of targets) {
-    el.classList.remove("swarm-built");
-    el.classList.add("swarm-hidden");
-  }
+  window.addEventListener("scroll", wakeWorkers, { passive: true });
 
   const cursors = AGENTS.map((agent, index) => {
     const el = createCursorElement(agent);
-    const initX = window.innerWidth * (0.14 + index * 0.13);
-    const initY = Math.min(viewportH * 0.25, 180) + (index % 2) * 28;
+    const initX = window.innerWidth * (0.16 + index * 0.15);
+    const initY = Math.min(vhInitial * 0.28, 200) + (index % 2) * 30;
     el.style.transform = `translate3d(${initX}px, ${initY}px, 0)`;
+    el.style.opacity = "0.9";
     layer.append(el);
-    return { agent, el };
+    return { agent, el, index };
   });
 
-  const queue = [...targets];
+  const claimNextVisible = () => {
+    const vh = window.innerHeight || 800;
+    for (let i = 0; i < queue.length; i += 1) {
+      const el = queue[i];
+      if (!pending.has(el)) continue;
+      const r = el.getBoundingClientRect();
+      // Reveal any element scrolled past above the viewport immediately
+      if (r.bottom < -60) {
+        pending.delete(el);
+        el.classList.remove("swarm-hidden");
+        el.classList.add("swarm-built");
+        continue;
+      }
+      if (r.top <= vh + 90 && r.bottom >= -60) {
+        pending.delete(el);
+        return el;
+      }
+    }
+    return null;
+  };
+
+  const parkCursorIdle = (cursorState) => {
+    const vh = window.innerHeight || 800;
+    const x = window.innerWidth * (0.16 + cursorState.index * 0.16);
+    const y = Math.max(96, vh - 96 - (cursorState.index % 2) * 28);
+    cursorState.el.style.opacity = "0.65";
+    cursorState.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
 
   const worker = async (cursorState, staggerMs) => {
     if (!(await sleep(staggerMs, run))) return;
-    while (!run.cancelled && queue.length > 0) {
-      const target = queue.shift();
-      if (!target) break;
+    while (!run.cancelled && pending.size > 0) {
+      const target = claimNextVisible();
+      if (!target) {
+        parkCursorIdle(cursorState);
+        await new Promise((resolve) => {
+          wakeResolver = resolve;
+          setTimeout(resolve, 260);
+        });
+        continue;
+      }
       await animateCursorBuild(cursorState, target, layer, run);
+      if (!(await sleep(110, run))) return;
     }
     cursorState.el.style.opacity = "0";
   };
 
-  await Promise.all(cursors.map((c, idx) => worker(c, idx * 55)));
+  await Promise.all(cursors.map((c, idx) => worker(c, idx * 140)));
   stopSwarmIntro();
 }
 
@@ -241,7 +298,7 @@ function initSwarmControls() {
   if (!alreadySeen) {
     setTimeout(() => {
       startSwarmIntro({ markSeen: true });
-    }, 280);
+    }, 320);
   }
 }
 
